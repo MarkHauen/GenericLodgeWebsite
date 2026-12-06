@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="members-page">
+
+  <!-- Auth-checking overlay -->
+  <div class="auth-checking" id="authChecking">
+    <p>Loading&hellip;</p>
+  </div>
+
+  <!-- Portal navbar -->
+  <nav class="portal-nav" id="portalNav" style="display:none">
+    <div class="portal-nav-inner">
+      <a href="index.html" class="portal-brand">
+        <img src="assets/emblem.svg" alt="Square and Compass">
+        <div>
+          <div class="portal-brand-name">{{name}}</div>
+          <div class="portal-brand-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+        </div>
+      </a>
+      <div class="portal-user-area">
+        <span class="portal-greeting">Welcome, <strong id="userDisplay"></strong></span>
+        <a href="members.html" class="btn-portal-link">Member Portal</a>
+        <a href="admin.html" class="btn-portal-link" id="adminLink" style="display:none">Admin Panel</a>
+        <button class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Profile page -->
+  <div class="portal-page" id="portalPage" style="display:none">
+    <div class="profile-page-inner">
+
+      <!-- ── VIEW MODE ─────────────────────────────────────────────────── -->
+      <div id="sectionView" style="display:none">
+
+        <!-- Profile card header -->
+        <div class="profile-card">
+          <div class="profile-avatar" id="viewAvatar"></div>
+          <div class="profile-header-info">
+            <h1 id="viewName"></h1>
+            <div class="profile-badges">
+              <span class="degree-badge" id="viewDegree" style="display:none"></span>
+            </div>
+            <p class="profile-year" id="viewYear" style="display:none"></p>
+          </div>
+          <button class="btn-edit-profile" id="editBtn" onclick="showEdit()">Edit Profile</button>
+        </div>
+
+        <!-- Profile details -->
+        <div class="profile-details" id="profileDetails">
+          <div class="profile-section" id="bioSection" style="display:none">
+            <h3>About</h3>
+            <p id="viewBio"></p>
+          </div>
+          <div class="profile-section" id="metaSection">
+            <h3>Details</h3>
+            <div id="viewCurrentOfficeBlock" style="display:none">
+              <h4>Current Office</h4>
+              <div class="badge-row" id="viewCurrentOffice"></div>
+            </div>
+            <div id="viewBodiesBlock" style="display:none">
+              <h4>Appendant Bodies</h4>
+              <div class="badge-row" id="viewBodies"></div>
+            </div>
+            <div id="viewYearBlock" style="display:none">
+              <h4>Year Raised</h4>
+              <p class="detail-val" id="viewYearDetail"></p>
+            </div>
+            <div id="viewBirthdayBlock" style="display:none">
+              <h4>Birthday</h4>
+              <p class="detail-val" id="viewBirthday"></p>
+            </div>
+            <div id="viewContactPhoneBlock" style="display:none">
+              <h4>Phone</h4>
+              <p class="detail-val" id="viewContactPhone"></p>
+            </div>
+            <div id="viewContactEmailBlock" style="display:none">
+              <h4>Email</h4>
+              <p class="detail-val" id="viewContactEmail"></p>
+            </div>
+            <p id="metaEmpty" style="display:none;color:var(--text-light);font-size:.88rem">No details added yet.</p>
+          </div>
+        </div>
+
+      </div><!-- /#sectionView -->
+
+      <!-- ── EMPTY STATE ───────────────────────────────────────────────── -->
+      <div id="sectionEmpty" style="display:none">
+        <div class="profile-empty-prompt">
+          <p>You haven&rsquo;t set up your profile yet. Tell your brethren a little about yourself!</p>
+          <button class="btn-post" onclick="showEdit()">Set Up My Profile</button>
+        </div>
+      </div>
+
+      <!-- ── EDIT FORM ─────────────────────────────────────────────────── -->
+      <div id="sectionEdit" style="display:none">
+        <div class="profile-edit-card">
+          <h2>Edit Profile</h2>
+
+          <!-- Avatar upload -->
+          <div class="avatar-upload-row">
+            <div class="avatar-upload-preview" id="editAvatarPreview"></div>
+            <div>
+              <label style="font-size:.85rem;font-weight:600;color:var(--navy);display:block;margin-bottom:.35rem">Profile Photo</label>
+              <input type="file" id="photoFile" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input">
+              <p style="font-size:.75rem;color:var(--text-light);margin-top:.3rem">JPG, PNG, WebP &mdash; max 5 MB</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:2">
+              <label for="editName">Display Name <span class="req">*</span></label>
+              <input type="text" id="editName" maxlength="60" placeholder="Brother John Smith">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="editDegree">Degree / Rank</label>
+              <select id="editDegree">
+                <option value="">&#8212; select &#8212;</option>
+                <option value="EA">Entered Apprentice</option>
+                <option value="FC">Fellow Craft</option>
+                <option value="MM">Master Mason</option>
+                <option value="PM">Past Master</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="editYearRaised">Year Raised</label>
+              <input type="number" id="editYearRaised" min="1900" max="2099" placeholder="e.g. 2018">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="editBirthday">Birthday <span style="font-size:.78rem;color:var(--text-light)">(YYYY-MM-DD)</span></label>
+              <input type="text" id="editBirthday" maxlength="10" placeholder="1990-07-04">
+              <div id="editBirthdayError" class="auth-error" style="display:none;margin-top:.35rem"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="editContactPhone">Phone <span style="font-size:.78rem;color:var(--text-light)">(members-only)</span></label>
+              <input type="tel" id="editContactPhone" maxlength="30" placeholder="(202) 555-0100">
+              <div id="editContactPhoneError" class="auth-error" style="display:none;margin-top:.35rem"></div>
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="editContactEmail">Email <span style="font-size:.78rem;color:var(--text-light)">(members-only)</span></label>
+              <input type="email" id="editContactEmail" maxlength="120" placeholder="name@example.com">
+              <div id="editContactEmailError" class="auth-error" style="display:none;margin-top:.35rem"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Current Office <span style="font-size:.78rem;color:var(--text-light)">(select one)</span></label>
+            <div class="badge-picker" id="editCurrentOffice">
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Worshipful Master"><span>Worshipful Master</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Senior Warden"><span>Senior Warden</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Junior Warden"><span>Junior Warden</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Treasurer"><span>Treasurer</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Secretary"><span>Secretary</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Senior Deacon"><span>Senior Deacon</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Junior Deacon"><span>Junior Deacon</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Senior Steward"><span>Senior Steward</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Junior Steward"><span>Junior Steward</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Chaplain"><span>Chaplain</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Marshal"><span>Marshal</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Tyler"><span>Tyler</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="Past Master"><span>Past Master</span></label>
+              <label class="badge-opt"><input type="radio" name="currentOffice" value="__custom__"><span>Other&hellip;</span></label>
+            </div>
+            <input type="text" id="editCustomOffice" placeholder="Enter office name" maxlength="80" style="display:none;margin-top:.6rem">
+          </div>
+
+          <div class="form-group">
+            <label>Appendant Bodies</label>
+            <div class="badge-picker" id="editBodies">
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Scottish Rite"><span>Scottish Rite</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="York Rite Chapter"><span>York Rite Chapter</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="York Rite Council"><span>York Rite Council</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="York Rite Commandery"><span>York Rite Commandery</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Shrine"><span>Shrine</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Order of the Eastern Star"><span>Order of the Eastern Star</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Grotto"><span>Grotto</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="DeMolay Alumni"><span>DeMolay Alumni</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Order of the Rainbow"><span>Order of the Rainbow</span></label>
+              <label class="badge-opt badge-opt-body"><input type="checkbox" value="Order of Job's Daughters"><span>Order of Job's Daughters</span></label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editBio">About Me <span style="font-size:.78rem;color:var(--text-light)">(max 500 characters)</span></label>
+            <textarea id="editBio" rows="4" maxlength="500" placeholder="Share a little about yourself with your brethren&hellip;"></textarea>
+          </div>
+
+          <div class="public-toggle-row">
+            <label>
+              <input type="checkbox" id="editIsPublic">
+              <div>
+                <strong>Show my profile on the public website</strong>
+                <p>Your name, degree, current office, and appendant bodies will be visible to visitors.</p>
+              </div>
+            </label>
+          </div>
+
+          <div class="auth-error" id="profileError" style="display:none"></div>
+          <div id="photoUploadProgress" style="display:none;font-size:.82rem;color:var(--text-light);margin-bottom:.75rem">Uploading photo&hellip;</div>
+
+          <div class="form-actions">
+            <button class="btn-post" id="saveBtn" onclick="saveProfile()">Save Profile</button>
+            <button class="btn-cancel" id="cancelEditBtn" onclick="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </div><!-- /#sectionEdit -->
+
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-functions-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script src="member-access.js"></script>
+  <script>
+  (function() {
+    var auth    = firebase.auth();
+    var db      = firebase.firestore();
+    var storage = firebase.storage();
+    var currentUser    = null;
+    var existingProfile = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Auth guard ────────────────────────────────────────────────────────
+    auth.onAuthStateChanged(async function(user) {
+      if (!await window.lodgeRequireMember(user)) return;
+      currentUser = user;
+      document.getElementById('userDisplay').textContent =
+        (user.displayName || user.email || 'Brother').split(' ')[0];
+      document.getElementById('authChecking').style.display = 'none';
+      document.getElementById('portalNav').style.display   = '';
+      document.getElementById('portalPage').style.display  = '';
+      db.doc('admins/' + user.uid).get().then(function(s) {
+        if (s.exists) document.getElementById('adminLink').style.display = 'inline-block';
+      });
+      loadProfile();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      auth.signOut().then(function() { window.location.replace('login.html'); });
+    });
+
+    // ── Load profile ──────────────────────────────────────────────────────
+    function loadProfile() {
+      db.doc('members/' + currentUser.uid).get()
+        .then(function(snap) {
+          if (snap.exists) {
+            existingProfile = snap.data();
+            renderView(existingProfile);
+          } else {
+            existingProfile = null;
+            document.getElementById('sectionEmpty').style.display = '';
+          }
+        })
+        .catch(function(err) {
+          console.error('Profile load error:', err);
+          document.getElementById('sectionEmpty').style.display = '';
+        });
+    }
+
+    // ── Render view ───────────────────────────────────────────────────────
+    function renderView(d) {
+      document.getElementById('sectionEmpty').style.display = 'none';
+      document.getElementById('sectionEdit').style.display  = 'none';
+      document.getElementById('sectionView').style.display  = '';
+
+      var name = d.displayName || currentUser.displayName || currentUser.email || 'Member';
+      document.getElementById('viewName').textContent = name;
+      renderAvatar(document.getElementById('viewAvatar'), d.photoUrl, name);
+
+      var degreeEl = document.getElementById('viewDegree');
+      if (d.degree) { degreeEl.textContent = d.degree; degreeEl.style.display = ''; }
+      else { degreeEl.style.display = 'none'; }
+
+      var yearEl = document.getElementById('viewYear');
+      if (d.yearRaised) { yearEl.textContent = 'Raised ' + d.yearRaised; yearEl.style.display = ''; }
+      else { yearEl.style.display = 'none'; }
+
+      var bioSection = document.getElementById('bioSection');
+      if (d.bio) {
+        document.getElementById('viewBio').textContent = d.bio;
+        bioSection.style.display = '';
+      } else {
+        bioSection.style.display = 'none';
+      }
+
+      var officesBlock = document.getElementById('viewCurrentOfficeBlock');
+      if (d.currentOffice) {
+        var offRow = document.getElementById('viewCurrentOffice');
+        offRow.innerHTML = '';
+        var offBadge = document.createElement('span');
+        offBadge.className = 'office-badge';
+        offBadge.textContent = d.currentOffice;
+        offRow.appendChild(offBadge);
+        officesBlock.style.display = '';
+      } else { officesBlock.style.display = 'none'; }
+
+      var bodiesBlock = document.getElementById('viewBodiesBlock');
+      var bodiesArr = Array.isArray(d.appendantBodies) ? d.appendantBodies : [];
+      if (bodiesArr.length) {
+        var bodyRow = document.getElementById('viewBodies');
+        bodyRow.innerHTML = '';
+        bodiesArr.forEach(function(b) {
+          var s = document.createElement('span');
+          s.className = 'body-badge';
+          s.textContent = b;
+          bodyRow.appendChild(s);
+        });
+        bodiesBlock.style.display = '';
+      } else { bodiesBlock.style.display = 'none'; }
+
+      var yearBlock = document.getElementById('viewYearBlock');
+      if (d.yearRaised) {
+        document.getElementById('viewYearDetail').textContent = d.yearRaised;
+        yearBlock.style.display = '';
+      } else { yearBlock.style.display = 'none'; }
+
+      var birthdayBlock = document.getElementById('viewBirthdayBlock');
+      if (d.birthday) {
+        document.getElementById('viewBirthday').textContent = formatBirthday(d.birthday);
+        birthdayBlock.style.display = '';
+      } else { birthdayBlock.style.display = 'none'; }
+
+      var contactPhoneBlock = document.getElementById('viewContactPhoneBlock');
+      if (d.contactPhone) {
+        document.getElementById('viewContactPhone').textContent = d.contactPhone;
+        contactPhoneBlock.style.display = '';
+      } else { contactPhoneBlock.style.display = 'none'; }
+
+      var contactEmailBlock = document.getElementById('viewContactEmailBlock');
+      if (d.contactEmail) {
+        document.getElementById('viewContactEmail').textContent = d.contactEmail;
+        contactEmailBlock.style.display = '';
+      } else { contactEmailBlock.style.display = 'none'; }
+
+      var bodArr = Array.isArray(d.appendantBodies) ? d.appendantBodies : [];
+      var hasDetails = !!(d.currentOffice || bodArr.length || d.yearRaised || d.birthday || d.contactPhone || d.contactEmail);
+      document.getElementById('metaEmpty').style.display = hasDetails ? 'none' : '';
+    }
+
+    function renderAvatar(el, photoUrl, name) {
+      el.innerHTML = '';
+      if (photoUrl) {
+        var img = document.createElement('img');
+        img.src = photoUrl; img.alt = name || '';
+        el.appendChild(img);
+      } else {
+        el.textContent = getInitials(name);
+      }
+    }
+
+    function getInitials(name) {
+      var parts = String(name || '').trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return String(name || '?')[0].toUpperCase();
+    }
+
+    function formatBirthday(value) {
+      var months = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+      var raw = String(value || '').trim();
+      var ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (ymd) {
+        var y = parseInt(ymd[1], 10);
+        var mY = parseInt(ymd[2], 10);
+        var dY = parseInt(ymd[3], 10);
+        if (isValidYMD(y, mY, dY)) return months[mY - 1] + ' ' + dY + ', ' + y;
+      }
+      var parts = raw.split('-');
+      if (parts.length === 2) {
+        var m = parseInt(parts[0], 10);
+        var d = parseInt(parts[1], 10);
+        if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return months[m - 1] + ' ' + d;
+      }
+      return value;
+    }
+
+    function isValidYMD(y, m, d) {
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return false;
+      if (y < 1900 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      var dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === (m - 1) && dt.getDate() === d;
+    }
+
+    function phoneDigits(value) {
+      return String(value || '').replace(/\D/g, '').slice(0, 10);
+    }
+
+    function formatPhone(value) {
+      var digits = phoneDigits(value);
+      if (digits.length < 4) return digits;
+      if (digits.length < 7) return '(' + digits.slice(0, 3) + ') ' + digits.slice(3);
+      return '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6);
+    }
+
+    function setFieldError(input, errEl, text) {
+      if (!text) {
+        errEl.textContent = '';
+        errEl.style.display = 'none';
+        input.removeAttribute('aria-invalid');
+        return;
+      }
+      errEl.textContent = text;
+      errEl.style.display = '';
+      input.setAttribute('aria-invalid', 'true');
+    }
+
+    function validateBirthdayField() {
+      var input = document.getElementById('editBirthday');
+      var errEl = document.getElementById('editBirthdayError');
+      var value = input.value.trim();
+      if (!value) {
+        setFieldError(input, errEl, '');
+        return true;
+      }
+      var match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) {
+        setFieldError(input, errEl, 'Use YYYY-MM-DD format (example: 1990-07-04).');
+        return false;
+      }
+      var y = parseInt(match[1], 10);
+      var m = parseInt(match[2], 10);
+      var d = parseInt(match[3], 10);
+      if (!isValidYMD(y, m, d)) {
+        setFieldError(input, errEl, 'Enter a valid calendar date.');
+        return false;
+      }
+      setFieldError(input, errEl, '');
+      return true;
+    }
+
+    function validateContactPhoneField() {
+      var input = document.getElementById('editContactPhone');
+      var errEl = document.getElementById('editContactPhoneError');
+      var value = input.value.trim();
+      if (!value) {
+        setFieldError(input, errEl, '');
+        return true;
+      }
+      var digits = phoneDigits(value);
+      if (digits.length !== 10) {
+        setFieldError(input, errEl, 'Enter a valid 10-digit phone number.');
+        return false;
+      }
+      setFieldError(input, errEl, '');
+      return true;
+    }
+
+    function validateContactEmailField() {
+      var input = document.getElementById('editContactEmail');
+      var errEl = document.getElementById('editContactEmailError');
+      var value = input.value.trim();
+      if (!value) {
+        setFieldError(input, errEl, '');
+        return true;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        setFieldError(input, errEl, 'Enter a valid email address.');
+        return false;
+      }
+      setFieldError(input, errEl, '');
+      return true;
+    }
+
+    function clearFieldValidation() {
+      setFieldError(document.getElementById('editBirthday'), document.getElementById('editBirthdayError'), '');
+      setFieldError(document.getElementById('editContactPhone'), document.getElementById('editContactPhoneError'), '');
+      setFieldError(document.getElementById('editContactEmail'), document.getElementById('editContactEmailError'), '');
+    }
+
+    // ── Show edit mode ────────────────────────────────────────────────────
+    window.showEdit = function() {
+      document.getElementById('sectionView').style.display  = 'none';
+      document.getElementById('sectionEmpty').style.display = 'none';
+      document.getElementById('sectionEdit').style.display  = '';
+      document.getElementById('profileError').style.display = 'none';
+      clearFieldValidation();
+
+      var d = existingProfile || {};
+      document.getElementById('editName').value       = d.displayName  || currentUser.displayName || '';
+      document.getElementById('editDegree').value     = d.degree       || '';
+      document.getElementById('editYearRaised').value = d.yearRaised   || '';
+      document.getElementById('editBio').value        = d.bio          || '';
+      document.getElementById('editBirthday').value   = d.birthday     || '';
+      document.getElementById('editContactPhone').value = d.contactPhone || '';
+      document.getElementById('editContactEmail').value = d.contactEmail || '';
+
+      var savedBodies  = Array.isArray(d.appendantBodies) ? d.appendantBodies : [];
+      document.querySelectorAll('#editBodies input[type=checkbox]').forEach(function(cb) {
+        cb.checked = savedBodies.indexOf(cb.value) !== -1;
+      });
+
+      var predefined = ['Worshipful Master','Senior Warden','Junior Warden','Treasurer',
+        'Secretary','Senior Deacon','Junior Deacon','Senior Steward','Junior Steward',
+        'Chaplain','Marshal','Tyler','Past Master'];
+      var savedOffice = d.currentOffice || '';
+      var isCustomOffice = savedOffice && predefined.indexOf(savedOffice) === -1;
+      document.querySelectorAll('#editCurrentOffice input[type=radio]').forEach(function(r) {
+        r.checked = isCustomOffice ? r.value === '__custom__' : r.value === savedOffice;
+      });
+      var customInput = document.getElementById('editCustomOffice');
+      customInput.style.display = isCustomOffice ? '' : 'none';
+      customInput.value = isCustomOffice ? savedOffice : '';
+      document.getElementById('editIsPublic').checked = !!d.isPublic;
+      document.getElementById('photoFile').value      = '';
+
+      var previewEl = document.getElementById('editAvatarPreview');
+      renderAvatar(previewEl, d.photoUrl, d.displayName || currentUser.displayName || currentUser.email);
+
+      document.getElementById('editName').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.cancelEdit = function() {
+      document.getElementById('profileError').style.display = 'none';
+      clearFieldValidation();
+      if (existingProfile) {
+        renderView(existingProfile);
+      } else {
+        document.getElementById('sectionEdit').style.display  = 'none';
+        document.getElementById('sectionEmpty').style.display = '';
+      }
+    };
+
+    // ── Custom office reveal ────────────────────────────────────────────────
+    document.querySelectorAll('#editCurrentOffice input[type=radio]').forEach(function(r) {
+      r.addEventListener('change', function() {
+        document.getElementById('editCustomOffice').style.display =
+          r.value === '__custom__' ? '' : 'none';
+        if (r.value !== '__custom__') document.getElementById('editCustomOffice').value = '';
+      });
+    });
+
+    // ── Photo file preview ────────────────────────────────────────────────
+    document.getElementById('photoFile').addEventListener('change', function() {
+      var file = this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var preview = document.getElementById('editAvatarPreview');
+        preview.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = e.target.result; img.alt = 'Preview';
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('editBirthday').addEventListener('input', function() {
+      validateBirthdayField();
+    });
+
+    document.getElementById('editBirthday').addEventListener('blur', function() {
+      this.value = this.value.trim();
+      validateBirthdayField();
+    });
+
+    document.getElementById('editContactPhone').addEventListener('input', function() {
+      this.value = formatPhone(this.value);
+      validateContactPhoneField();
+    });
+
+    document.getElementById('editContactPhone').addEventListener('blur', function() {
+      this.value = formatPhone(this.value);
+      validateContactPhoneField();
+    });
+
+    document.getElementById('editContactEmail').addEventListener('input', function() {
+      validateContactEmailField();
+    });
+
+    document.getElementById('editContactEmail').addEventListener('blur', function() {
+      this.value = this.value.trim();
+      validateContactEmailField();
+    });
+
+    // ── Save profile ──────────────────────────────────────────────────────
+    window.saveProfile = function() {
+      var name     = document.getElementById('editName').value.trim();
+      var degree   = document.getElementById('editDegree').value;
+      var yearRaw  = document.getElementById('editYearRaised').value.trim();
+      var bio      = document.getElementById('editBio').value.trim();
+      var birthday = document.getElementById('editBirthday').value.trim();
+      var contactPhone = document.getElementById('editContactPhone').value.trim();
+      var contactEmail = document.getElementById('editContactEmail').value.trim();
+      var file     = document.getElementById('photoFile').files[0] || null;
+
+      var appendantBodies = [];
+      document.querySelectorAll('#editBodies input[type=checkbox]:checked').forEach(function(cb) {
+        appendantBodies.push(cb.value);
+      });
+      var selectedOfficeRadio = document.querySelector('#editCurrentOffice input[type=radio]:checked');
+      var currentOffice = '';
+      if (selectedOfficeRadio) {
+        currentOffice = selectedOfficeRadio.value === '__custom__'
+          ? document.getElementById('editCustomOffice').value.trim()
+          : selectedOfficeRadio.value;
+      }
+      var isPublic = document.getElementById('editIsPublic').checked;
+      var errEl    = document.getElementById('profileError');
+
+      errEl.style.display = 'none';
+      clearFieldValidation();
+
+      if (!name) { showErr(errEl, 'Display name is required.'); return; }
+      if (yearRaw) {
+        var yr = parseInt(yearRaw, 10);
+        if (isNaN(yr) || yr < 1800 || yr > 2099) {
+          showErr(errEl, 'Year raised must be a valid year (e.g. 2018).'); return;
+        }
+      }
+      if (!validateBirthdayField() || !validateContactPhoneField() || !validateContactEmailField()) {
+        showErr(errEl, 'Please fix the highlighted fields.'); return;
+      }
+
+      var btn  = document.getElementById('saveBtn');
+      var prog = document.getElementById('photoUploadProgress');
+      btn.disabled = true;
+
+      function doSave(photoUrl) {
+        var payload = {
+          displayName:     name,
+          degree:          degree,
+          yearRaised:      yearRaw ? parseInt(yearRaw, 10) : null,
+          currentOffice:   currentOffice,
+          appendantBodies: appendantBodies,
+          isPublic:        isPublic,
+          bio:             bio,
+          birthday:        birthday,
+          contactPhone:    contactPhone,
+          contactEmail:    contactEmail,
+          updatedAt:       firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (photoUrl !== undefined) payload.photoUrl = photoUrl;
+        if (!existingProfile) {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+        db.doc('members/' + currentUser.uid).set(payload, { merge: true })
+          .then(function() {
+            btn.disabled = false;
+            prog.style.display = 'none';
+            return currentUser.updateProfile({ displayName: name });
+          })
+          .then(function() {
+            return db.doc('members/' + currentUser.uid).get();
+          })
+          .then(function(snap) {
+            existingProfile = snap.data();
+            renderView(existingProfile);
+          })
+          .catch(function(err) {
+            btn.disabled = false;
+            prog.style.display = 'none';
+            showErr(errEl, 'Save failed: ' + err.message);
+          });
+      }
+
+      if (file) {
+        prog.textContent = 'Uploading photo\u2026';
+        prog.style.display = 'block';
+        var ext = file.name.split('.').pop().toLowerCase();
+        var ref = storage.ref('profile-photos/' + currentUser.uid + '/avatar.' + ext);
+        ref.put(file)
+          .then(function(snap) { return snap.ref.getDownloadURL(); })
+          .then(function(url)  { doSave(url); })
+          .catch(function(err) {
+            btn.disabled = false;
+            prog.style.display = 'none';
+            showErr(errEl, 'Photo upload failed: ' + err.message);
+          });
+      } else {
+        doSave(undefined);
+      }
+    };
+
+    function showErr(el, msg) {
+      el.textContent = msg;
+      el.style.display = '';
+    }
+
+  }());
+  </script>
+</body>
+</html>

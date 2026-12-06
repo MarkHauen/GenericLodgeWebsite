@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The history of {{name}} #{{number}} of Free and Accepted Masons, from its founding to the present day.">
+  <title>Lodge History | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar" style="background:rgba(15,23,41,0.99)">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand">
+          <img src="assets/emblem.svg" alt="Square and Compass">
+          <div>
+            <div class="brand-name">{{name}}</div>
+            <div class="brand-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+          </div>
+        </a>
+        <ul class="navbar-nav">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#meetings">Meetings</a></li>
+          <li><a href="index.html#community">Community</a></li>
+          <li><a href="index.html#gallery">Our Lodge</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="login.html" class="nav-login">Member Login</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html#about" class="mnav">About</a>
+      <a href="index.html#meetings" class="mnav">Meetings</a>
+      <a href="index.html#community" class="mnav">Community</a>
+      <a href="index.html#gallery" class="mnav">Our Lodge</a>
+      <a href="index.html#contact" class="mnav">Contact</a>
+      <a href="login.html" class="m-login">Member Login</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hist-hero">
+    <div class="container">
+      <img src="assets/emblem.svg" alt="Square and Compass" class="hist-hero-emblem">
+      <h1>Lodge History</h1>
+      <p>The story of {{name}} #{{number}} &mdash; from its founding to the present day.</p>
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="hist-back">
+    <div class="container">
+      <a href="index.html">&larr; Back to Main Page</a>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="hist-lightbox" id="histLightbox" onclick="if(event.target===this)closeLightbox()" style="display:none">
+    <div class="hist-lb-modal">
+      <button class="hist-lb-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+      <img class="hist-lb-img" id="histLbImg" src="" alt="">
+      <div class="hist-lb-footer" id="histLbFooter" style="display:none">
+        <p class="hist-lb-caption" id="histLbCaption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Articles -->
+  <main class="hist-main">
+    <div class="container">
+      <div class="hist-list" id="histList">
+        <p class="hist-loading" id="histLoading">Loading&hellip;</p>
+      </div>
+      <p class="hist-empty" id="histEmpty" style="display:none">No articles have been published yet. Check back soon.</p>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script>
+  // Hamburger
+  (function(){
+    var hamburger = document.getElementById('hamburger');
+    var mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', function(){
+      var open = mobileMenu.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', open);
+      var spans = hamburger.querySelectorAll('span');
+      if(open){spans[0].style.transform='translateY(7px) rotate(45deg)';spans[1].style.opacity='0';spans[2].style.transform='translateY(-7px) rotate(-45deg)';}
+      else{spans[0].style.transform=spans[2].style.transform='';spans[1].style.opacity='';}
+    });
+    document.querySelectorAll('.mnav').forEach(function(a){a.addEventListener('click',function(){
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded','false');
+      hamburger.querySelectorAll('span').forEach(function(s){s.style.transform='';s.style.opacity='';});
+    });});
+  })();
+
+  // Scroll-reveal
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});
+  },{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+
+  // Navbar opacity on scroll
+  var navbar = document.getElementById('navbar');
+  window.addEventListener('scroll',function(){
+    navbar.style.background = window.scrollY > 60 ? 'rgba(15,23,41,0.99)' : 'rgba(15,23,41,0.99)';
+  },{passive:true});
+
+  // Load history articles
+  (function(){
+    var db = firebase.firestore();
+    var list = document.getElementById('histList');
+    var loading = document.getElementById('histLoading');
+    var empty = document.getElementById('histEmpty');
+
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+    db.collection('history')
+      .where('active','==',true)
+      .orderBy('order','asc')
+      .get()
+      .then(function(snap){
+        loading.style.display = 'none';
+        if(snap.empty){ empty.style.display = 'block'; return; }
+
+        snap.forEach(function(doc){
+          var d = doc.data();
+          var article = document.createElement('article');
+          article.className = 'hist-article reveal';
+
+          var eraHtml = d.era ? '<span class="hist-article-era">' + esc(d.era) + '</span>' : '';
+          var titleHtml = '<h2>' + esc(d.title || '') + '</h2>';
+
+          // Split body into paragraphs on blank lines
+          var paras = (d.body || '').split(/\n\n+/);
+          var bodyHtml = paras.map(function(p){
+            return '<p>' + esc(p.trim()).replace(/\n/g,'<br>') + '</p>';
+          }).join('');
+
+          // Photo grid
+          var photosHtml = '';
+          var photos = d.photos || [];
+          if (photos.length > 0) {
+            photosHtml = '<div class="hist-photo-grid">';
+            for (var pi = 0; pi < photos.length; pi++) {
+              var ph = photos[pi];
+              if (!ph.url) continue;
+              photosHtml += '<figure class="hist-photo-figure">';
+              photosHtml += '<img src="' + esc(ph.url) + '" alt="' + esc(ph.caption || '') + '" loading="lazy">';
+              if (ph.caption) {
+                photosHtml += '<figcaption>' + esc(ph.caption) + '</figcaption>';
+              }
+              photosHtml += '</figure>';
+            }
+            photosHtml += '</div>';
+          }
+
+          article.innerHTML = eraHtml + titleHtml + '<div class="hist-article-body">' + bodyHtml + '</div>' + photosHtml;
+          // Attach lightbox listeners to this article's photos
+          article.querySelectorAll('.hist-photo-figure img').forEach(function(img) {
+            img.style.cursor = 'zoom-in';
+            img.addEventListener('click', function() {
+              openLightbox(this.src, this.alt);
+            });
+          });
+          list.appendChild(article);
+          observer.observe(article);
+        });
+      })
+      .catch(function(err){
+        loading.textContent = 'Unable to load articles.';
+        console.error('History load error:', err);
+      });
+  })();
+
+  // Lightbox
+  function openLightbox(src, caption) {
+    document.getElementById('histLbImg').src = src;
+    var capEl    = document.getElementById('histLbCaption');
+    var footerEl = document.getElementById('histLbFooter');
+    capEl.textContent      = caption || '';
+    footerEl.style.display = caption ? 'block' : 'none';
+    document.getElementById('histLightbox').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('histLightbox').style.display = 'none';
+    document.getElementById('histLbImg').src = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+  </script>
+</body>
+</html>

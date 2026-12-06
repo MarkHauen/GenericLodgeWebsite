@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{name}} #{{number}} of Free and Accepted Masons. Located at {{address}}, {{locality}}. A brotherhood built on Brotherly Love, Relief, and Truth.">
+  <title>{{name}} #{{number}} | Free &amp; Accepted Masons</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="#home" class="navbar-brand">
+          <img src="assets/emblem.svg" alt="Square and Compass">
+          <div>
+            <div class="brand-name">{{name}}</div>
+            <div class="brand-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+          </div>
+        </a>
+        <ul class="navbar-nav">
+          <li><a href="#about">About</a></li>
+          <li><a href="#meetings">Meetings</a></li>
+          <li><a href="#community">Community</a></li>
+          <li><a href="#gallery">Our Lodge</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="login.html" class="nav-login">Member Login</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#about" class="mnav">About</a>
+      <a href="#meetings" class="mnav">Meetings</a>
+      <a href="#community" class="mnav">Community</a>
+      <a href="#gallery" class="mnav">Our Lodge</a>
+      <a href="#contact" class="mnav">Contact</a>
+      <a href="login.html" class="m-login">Member Login</a>
+    </div>
+  </nav>
+
+  <!-- Dynamic lodge notices from Firestore — hidden until loaded -->
+  <section class="notices-section" id="noticesSection" style="display:none">
+    <div class="container">
+      <div class="notices-hd">
+        <span class="tag">Lodge Notices</span>
+      </div>
+      <div id="noticesList"></div>
+    </div>
+  </section>
+
+  <section class="hero" id="home">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <img src="assets/emblem.svg" alt="Square and Compass" class="hero-emblem">
+      <p class="hero-eyebrow">Free &amp; Accepted Masons &nbsp;&middot;&nbsp; {{locality}}</p>
+      <h1 class="hero-title">{{name}}<br>#{{number}}</h1>
+      <p class="hero-place">{{grandLodge}}</p>
+      <div class="hero-divider"><div class="hero-diamond"></div></div>
+      <p class="hero-tagline">Ancient. Honorable. Community.</p>
+      <div class="hero-ctas">
+        <a href="https://beafreemason.org/" target="_blank" rel="noopener" class="btn btn-gold">Learn About Freemasonry</a>
+        <a href="#meetings" class="btn btn-outline-white">Upcoming Meetings</a>
+        <a href="rental.html" class="btn btn-outline-white">Rent the Lodge</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><div class="scroll-mouse"></div></div>
+  </section>
+
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-img-wrap reveal">
+          <img id="aboutImg" src="assets/placeholder.svg" alt="Members of {{name}} #{{number}}" loading="lazy">
+          <div class="about-badge">
+            <div class="badge-num">{{number}}</div>
+            <div class="badge-lbl">Lodge Number</div>
+          </div>
+        </div>
+        <div class="about-text reveal">
+          <span class="tag" id="aboutTag">Who We Are</span>
+          <h2 class="section-title" id="aboutTitle">A Brotherhood Rooted in Community</h2>
+          <div class="gold-rule">
+            <img src="assets/emblem.svg" alt="">
+          </div>
+          <p id="aboutP1">{{name}} #{{number}} is a lodge of Free and Accepted Masons, chartered under {{grandLodge}}. We are a fraternity of men dedicated to personal growth, moral living, and service to our community.</p>
+          <p id="aboutP2">Our lodge meets at our meeting place in {{locality}} &mdash; a place where brothers gather to strengthen bonds of friendship, practice the ancient teachings of Freemasonry, and give back to the local community and the surrounding area.</p>
+          <p id="aboutP3">Whether you are a longtime brother, a curious visitor, or someone interested in becoming a Mason, you are welcome here.</p>
+          <div class="facts-grid">
+            <div class="fact"><div class="fact-val" id="aboutFactVal1">{{locality}}</div><div class="fact-lbl" id="aboutFactLbl1">Home</div></div>
+            <div class="fact"><div class="fact-val" id="aboutFactVal2">Lodge #{{number}}</div><div class="fact-lbl" id="aboutFactLbl2">Charter Number</div></div>
+            <div class="fact"><div class="fact-val" id="aboutFactVal3">Affiliation</div><div class="fact-lbl" id="aboutFactLbl3">{{grandLodge}}</div></div>
+            <div class="fact"><div class="fact-val" id="aboutFactVal4">F. &amp; A.M.</div><div class="fact-lbl" id="aboutFactLbl4">Free &amp; Accepted Masons</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="values-section" id="values">
+    <div class="container">
+      <div class="values-hd reveal">
+        <span class="tag">Our Principles</span>
+        <h2 class="section-title">As Freemasons, We Believe In</h2>
+        <p class="section-sub">The three great tenets of Freemasonry have guided the Craft for centuries, shaping how we treat one another and our communities.</p>
+      </div>
+      <div class="values-grid">
+        <div class="value-card reveal">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <h3>Brotherly Love</h3>
+          <p>Fraternity is our backbone and our lifeline. We sustain each other with unwavering support, push each other toward excellence, and embrace our many differences as brothers.</p>
+        </div>
+        <div class="value-card reveal">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+          <h3>Relief</h3>
+          <p>We seek growth as individuals and as brothers. Acts of charity, community service, and good deeds are expressions of our love for humanity and a path to self-improvement.</p>
+        </div>
+        <div class="value-card reveal">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14M3 3h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 1 3 3 0 0 0-3-1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/></svg>
+          <h3>Truth</h3>
+          <p>Wisdom is a precursor to excellence. We openly exchange ideas to gain the knowledge we need to be better leaders, community members, and countrymen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="meetings-section" id="meetings">
+    <div class="container">
+      <div class="meetings-grid">
+        <div class="meetings-text reveal">
+          <span class="tag">Meetings &amp; Events</span>
+          <h2 class="section-title">When We Gather</h2>
+          <p>Regular lodge meetings are the heart of our Masonic experience &mdash; a time for ritual, fellowship, and the conduct of lodge business. All brothers in good standing are encouraged to attend.</p>
+          <p>We welcome those interested in Freemasonry to reach out and learn more. Our fraternity is open to any man of good character and moral standing.</p>
+          <div class="sched-card">
+            <div class="sched-item">
+              <div class="sched-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></div>
+              <div>
+                <span class="sched-lbl">Stated Communications</span>
+                <span class="sched-val">{{meetingSchedule}}</span>
+              </div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-icon"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm.01 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div>
+              <div>
+                <span class="sched-lbl">Regular Meeting Time</span>
+                <span class="sched-val">{{meetingTime}}</span>
+              </div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></div>
+              <div>
+                <span class="sched-lbl">Visitor Information</span>
+                <span class="sched-val">Contact the lodge before planning a visit.</span>
+              </div>
+            </div>
+            <div class="sched-item">
+              <div class="sched-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></div>
+              <div>
+                <span class="sched-lbl">Community Events</span>
+                <span class="sched-val">See our calendar for upcoming events.</span>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="next-card">
+            <span class="next-label" id="nextEventLabel">Next Upcoming Event</span>
+            <div class="next-date" id="nextDate">&mdash;</div>
+            <div class="next-weekday" id="nextWeekday"></div>
+            <div class="next-detail">
+              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm.01 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+              <span id="nextEventTime">See the event calendar</span>
+            </div>
+            <div class="next-detail">
+              <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+              <span id="nextEventLocation">{{address}}, {{locality}}</span>
+            </div>
+            <div class="next-detail">
+              <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              <span id="nextEventTitle">Stated Communication &mdash; All brothers welcome</span>
+            </div>
+            <div class="next-desc" id="nextEventDesc" style="display:none"></div>
+            <div class="next-note" id="nextEventNote">Contact us for current meeting information.</div>
+          </div>
+          <div style="margin-top:1.5rem;text-align:center;">
+            <button class="btn btn-navy btn-calendar" id="openCalBtn">View All Upcoming Events</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="our-members-section" id="our-members" style="display:none">
+    <div class="container">
+      <div class="comm-hd reveal">
+        <span class="tag">The Brotherhood</span>
+        <h2 class="section-title">Meet Our Members</h2>
+        <p class="section-sub">Get to know the brothers of {{name}} #{{number}}.</p>
+      </div>
+      <div class="member-pub-grid" id="memberPubGrid"></div>
+    </div>
+  </section>
+
+  <section class="community-section" id="community">
+    <div class="container">
+      <div class="comm-hd reveal">
+        <span class="tag">Giving Back</span>
+        <h2 class="section-title">Community Involvement</h2>
+        <p class="section-sub">{{name}} #{{number}} is proud to serve our local community through charitable activities, event sponsorships, and support for local organizations.</p>
+      </div>
+      <div class="comm-grid" id="commGrid">
+        <a class="comm-card reveal" href="{{communityUrl}}" target="_blank" rel="noopener">
+          <div class="comm-img"><img src="assets/placeholder.svg" alt="Community Partnership" loading="lazy"></div>
+          <div class="comm-body">
+            <h3>Example: Community Partnership</h3>
+            <p>Share the community partnerships and causes your lodge supports.</p>
+          </div>
+        </a>
+        <div class="comm-card reveal">
+          <div class="comm-img"><img src="assets/placeholder.svg" alt="Community Service" loading="lazy"></div>
+          <div class="comm-body">
+            <h3>Example: Community Service</h3>
+            <p>Describe a service project and how neighbors can participate.</p>
+          </div>
+        </div>
+        <div class="comm-card reveal">
+          <div class="comm-img"><img src="assets/placeholder.svg" alt="Lodge Fellowship" loading="lazy"></div>
+          <div class="comm-body">
+            <h3>Example: Lodge Fellowship</h3>
+            <p>Describe the gatherings that bring your lodge and community together.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery-section" id="gallery">
+    <div class="container">
+      <div class="gallery-hd reveal">
+        <span class="tag">Our Home</span>
+        <h2 class="section-title">The Lodge</h2>
+        <p class="section-sub">Add photographs and descriptions of your meeting place and available facilities.</p>
+        <a href="history.html" class="btn btn-navy" style="margin-top:1.25rem;display:inline-block">Explore Lodge History &rarr;</a>
+      </div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="g-item g0">
+        <img src="assets/placeholder.svg" alt="Lodge Room Interior" loading="lazy">
+        <div class="g-overlay"><span class="g-label">Lodge Room</span></div>
+      </div>
+      <div class="g-item">
+        <img src="assets/placeholder.svg" alt="Lodge Furnishings" loading="lazy">
+        <div class="g-overlay"><span class="g-label">Lodge Furnishings</span></div>
+      </div>
+      <div class="g-item">
+        <img src="assets/placeholder.svg" alt="Lodge Room Details" loading="lazy">
+        <div class="g-overlay"><span class="g-label">Lodge Room Details</span></div>
+      </div>
+      <div class="g-item">
+        <img src="assets/placeholder.svg" alt="Fellowship Hall" loading="lazy">
+        <div class="g-overlay"><span class="g-label">Fellowship Hall</span></div>
+      </div>
+      <div class="g-item">
+        <img src="assets/placeholder.svg" alt="Lodge Kitchen" loading="lazy">
+        <div class="g-overlay"><span class="g-label">Kitchen (Available to Rent)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="compact-section">
+    <div class="container">
+      <img src="assets/emblem.svg" alt="" class="compact-emblem reveal" loading="lazy">
+      <blockquote class="compact-quote reveal">
+        Brotherly love, relief, and truth inspire us to grow together and serve our community.
+      </blockquote>
+      <span class="compact-attr reveal">Our shared values</span>
+      <div class="reveal">
+        <a href="https://beafreemason.org/" target="_blank" rel="noopener" class="btn btn-gold">Not Just a Man. A Mason.</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="news-section" id="news">
+    <div class="container">
+      <div class="news-hd reveal">
+        <span class="tag">Lodge News</span>
+        <h2 class="section-title">What&#39;s New at the Lodge</h2>
+      </div>
+      <div class="news-grid" id="newsGrid">
+        <div class="news-card reveal">
+          <div class="news-img"><img src="assets/placeholder.svg" alt="Example lodge news" loading="lazy"></div>
+          <div class="news-body">
+            <span class="news-tag">Degrees</span>
+            <h3>Example: Lodge News</h3>
+            <p class="news-date">Example article</p>
+            <div class="news-expand-hint">Read article <span aria-hidden="true">&rarr;</span></div>
+          </div>
+        </div>
+        <div class="news-card reveal">
+          <div class="news-img"><img src="assets/placeholder.svg" alt="Example meeting place" loading="lazy"></div>
+          <div class="news-body">
+            <span class="news-tag">Facilities</span>
+            <h3>Example: Our Meeting Place</h3>
+            <p class="news-date">Example article</p>
+            <div class="news-expand-hint">Read article <span aria-hidden="true">&rarr;</span></div>
+          </div>
+        </div>
+        <div class="news-card reveal">
+          <div class="news-img"><img src="assets/placeholder.svg" alt="Kitchen available to rent" loading="lazy"></div>
+          <div class="news-body">
+            <span class="news-tag">Facilities</span>
+            <h3>Example: Facility Rentals</h3>
+            <p class="news-date">Example article</p>
+            <div class="news-expand-hint">Read article <span aria-hidden="true">&rarr;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="reveal">
+          <span class="tag">Get In Touch</span>
+          <h2 class="section-title">Contact the Lodge</h2>
+          <p class="contact-lead">Have questions about our lodge, Freemasonry, or want to attend an event? We&#39;d love to hear from you.</p>
+          <div class="contact-details">
+            <div class="c-item">
+              <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+              <div><span class="c-lbl">Address</span><span class="c-val">{{address}}<br>{{locality}}</span></div>
+            </div>
+            <div class="c-item">
+              <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+              <div><span class="c-lbl">Phone</span><span class="c-val"><a href="tel:{{phoneLink}}">{{phone}}</a></span></div>
+            </div>
+            <div class="c-item">
+              <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></div>
+              <div><span class="c-lbl">Meetings</span><span class="c-val">{{meetingSchedule}}<br>{{meetingTime}} &middot; {{address}}</span></div>
+            </div>
+          </div>
+          <div class="ext-links">
+            <h4>Useful Links</h4>
+            <a href="rental.html">Lodge Rental Interest Form &amp; Availability</a>
+            <a href="{{grandLodgeUrl}}" target="_blank" rel="noopener">{{grandLodge}}</a>
+            <a href="https://beafreemason.org/" target="_blank" rel="noopener">Not Just a Man. A Mason.</a>
+            <a href="{{communityUrl}}" target="_blank" rel="noopener">Community Partnership</a>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="contact-map">
+            <p class="map-placeholder">Visit us at {{address}}, {{locality}}. <a href="{{mapUrl}}" target="_blank" rel="noopener">View directions</a></p>
+          </div>
+          <div class="building-photo">
+            <img src="assets/placeholder.svg" alt="{{name}} &mdash; {{address}}" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="f-brand-name">{{name}} #{{number}}</div>
+          <div class="f-brand-sub">Free &amp; Accepted Masons &middot; {{jurisdiction}}</div>
+          <p>A lodge of Free and Accepted Masons under {{grandLodge}}, serving our local community with Brotherly Love, Relief, and Truth.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#about">About the Lodge</a></li>
+            <li><a href="#meetings">Meetings &amp; Events</a></li>
+            <li><a href="#community">Community</a></li>
+            <li><a href="#gallery">Our Lodge</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="login.html">Member Login</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>External Links</h4>
+          <ul class="footer-links">
+            <li><a href="{{grandLodgeUrl}}" target="_blank" rel="noopener">{{grandLodge}}</a></li>
+            <li><a href="https://beafreemason.org/" target="_blank" rel="noopener">Not Just a Man. A Mason.</a></li>
+            <li><a href="{{communityUrl}}" target="_blank" rel="noopener">Community Partnership</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {{name}} #{{number}} F. &amp; A.M. &middot; All Rights Reserved.</span>
+        <span>{{address}}, {{locality}} &nbsp;&middot;&nbsp; <a href="tel:{{phoneLink}}">{{phone}}</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="main.js"></script>
+
+  <!-- Public Member Profile Modal -->
+  <div class="member-modal-backdrop" id="pubMemberModal" style="display:none" onclick="if(event.target===this){closePubModal();}">
+    <div class="member-modal" id="pubMemberModalBox">
+      <div class="modal-photo-col" id="pubModalAvatar"></div>
+      <div class="modal-content-col">
+        <button class="member-modal-close" onclick="closePubModal()">&times;</button>
+        <div class="modal-content-inner">
+          <h2 id="pubModalName"></h2>
+          <div class="member-modal-badges" id="pubModalTopBadges"></div>
+          <div class="member-modal-body" id="pubModalBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Events Calendar Modal -->
+  <div class="cal-modal" id="calModal" role="dialog" aria-modal="true" aria-labelledby="calModalTitle" style="display:none">
+    <div class="cal-overlay" id="calOverlay"></div>
+    <div class="cal-dialog">
+      <div class="cal-header">
+        <h3 id="calModalTitle">Lodge Events Calendar</h3>
+        <button class="cal-close" id="calClose" aria-label="Close calendar">&times;</button>
+      </div>
+      <div class="cal-nav">
+        <button class="cal-arrow" id="calPrev" aria-label="Previous month">&#8249;</button>
+        <span class="cal-month-label" id="calMonthLabel"></span>
+        <button class="cal-arrow" id="calNext" aria-label="Next month">&#8250;</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-event-panel" id="calEventPanel" style="display:none">
+        <div class="cal-event-list" id="calEventList"></div>
+      </div>
+      <div class="cal-footer">Click a highlighted date to see event details. Reach out to us for last-minute cancellations or schedule changes.</div>
+    </div>
+  </div>
+
+  <!-- News Details Modal -->
+  <div class="news-modal" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" style="display:none">
+    <div class="news-modal-overlay" id="newsModalOverlay"></div>
+    <div class="news-modal-dialog">
+      <button class="news-modal-close" id="newsModalClose" aria-label="Close article">&times;</button>
+      <div class="news-modal-head">
+        <span class="news-tag" id="newsModalTag" style="display:none"></span>
+        <h3 id="newsModalTitle"></h3>
+        <p class="news-date" id="newsModalDate"></p>
+      </div>
+      <div class="news-modal-featured" id="newsModalFeaturedWrap" style="display:none">
+        <img id="newsModalFeatured" src="" alt="" loading="lazy">
+      </div>
+      <div class="news-modal-body" id="newsModalBody"></div>
+      <div class="news-modal-gallery" id="newsModalGallery" style="display:none"></div>
+    </div>
+  </div>
+</body>
+</html>

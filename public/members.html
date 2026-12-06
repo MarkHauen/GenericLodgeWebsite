@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Portal | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="members-page">
+
+  <!-- Auth-checking overlay; hidden once auth resolves -->
+  <div class="auth-checking" id="authChecking">
+    <p>Loading&hellip;</p>
+  </div>
+
+  <!-- Portal navbar -->
+  <nav class="portal-nav" id="portalNav" style="display:none">
+    <div class="portal-nav-inner">
+      <a href="index.html" class="portal-brand">
+        <img src="assets/emblem.svg" alt="Square and Compass">
+        <div>
+          <div class="portal-brand-name">{{name}}</div>
+          <div class="portal-brand-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+        </div>
+      </a>
+      <div class="portal-user-area">
+        <span class="portal-greeting">Welcome, <strong id="userDisplay"></strong></span>
+        <a href="profile.html" class="btn-portal-link">My Profile</a>
+        <button type="button" class="btn-portal-link btn-portal-calendar" id="calendarSubscribeBtn">Subscribe to Calendar</button>
+        <a href="admin.html" class="btn-portal-link" id="adminLink" style="display:none">Admin Panel</a>
+        <button class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page content -->
+  <div class="portal-page" id="portalPage" style="display:none">
+
+    <!-- Forum banner -->
+    <div class="forum-banner">
+      <div class="inner">
+        <img src="assets/emblem.svg" alt="" class="forum-banner-icon">
+        <div>
+          <h1>Lodge Bulletin Board</h1>
+          <p>A private space for {{name}} members to share news, announcements, and conversation.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="portal-member-tabs">
+      <button class="member-tab active" id="tabBulletin" onclick="showMemberTab('bulletin')">Bulletin Board</button>
+      <button class="member-tab" id="tabDirectory" onclick="showMemberTab('directory')">Member Directory</button>
+    </div>
+
+    <!-- Bulletin Board panel -->
+    <div id="panelBulletin">
+    <!-- Forum body -->
+    <div class="forum-main">
+
+      <!-- Compose box -->
+      <div class="compose-card">
+        <p class="compose-label">Post a Message</p>
+        <form id="postForm">
+          <textarea id="postText" maxlength="1000" placeholder="Share a message with your brethren" rows="3"></textarea>
+          <div id="postError" class="post-error" style="display:none"></div>
+          <div class="compose-footer">
+            <span class="char-count" id="charCount">0 / 1000</span>
+            <button type="submit" class="btn-post" id="postSubmit">Post</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Posts feed -->
+      <div class="posts-section">
+        <h2>Recent Messages</h2>
+        <div id="postsContainer">
+          <p class="posts-loading">Loading messages&hellip;</p>
+        </div>
+      </div>
+
+    </div><!-- /#forum-main -->
+    </div><!-- /#panelBulletin -->
+
+    <!-- Member Directory panel -->
+    <div id="panelDirectory" style="display:none">
+      <div class="dir-main">
+        <div class="dir-grid" id="dirGrid">
+          <p class="loading-msg" style="grid-column:1/-1">Loading members&hellip;</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Member profile modal -->
+    <div class="member-modal-backdrop" id="memberModal" style="display:none" onclick="handleModalBackdropClick(event)">
+      <div class="member-modal" id="memberModalBox">
+        <button class="member-modal-close" onclick="closeMemberModal()">&times;</button>
+        <div class="modal-photo-col" id="modalAvatar"></div>
+        <div class="modal-content-col">
+          <div class="modal-content-inner">
+            <h2 id="modalName"></h2>
+            <div class="member-modal-badges" id="modalTopBadges"></div>
+            <div class="member-modal-body" id="modalBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendar subscription modal -->
+    <div class="member-modal-backdrop" id="calendarSubModal" style="display:none" onclick="handleCalendarModalBackdropClick(event)">
+      <div class="calendar-sub-modal" role="dialog" aria-modal="true" aria-labelledby="calendarSubTitle">
+        <button class="member-modal-close" id="calendarSubCloseBtn" aria-label="Close calendar subscription" onclick="closeCalendarModal()">&times;</button>
+        <div class="calendar-sub-modal-inner">
+          <h2 id="calendarSubTitle">Subscribe to Lodge Events</h2>
+          <p class="calendar-sub-intro">Keep {{name}} events synced with Apple Calendar or Google Calendar on Android.</p>
+          <div class="calendar-sub-note">This subscription link is private to your member access. Do not share it.</div>
+          <div class="calendar-sub-status" id="calendarSubStatus" role="status" aria-live="polite">Preparing your subscription link&hellip;</div>
+          <input type="text" id="calendarSubUrl" class="calendar-sub-url" aria-label="Private calendar subscription link" readonly style="display:none">
+          <div class="calendar-sub-actions">
+            <button type="button" id="calendarSubCopyBtn" class="btn-cancel" style="display:none">Copy Subscription Link</button>
+          </div>
+          <section class="calendar-sub-platform" aria-labelledby="calendarSubGoogleTitle">
+            <h3 id="calendarSubGoogleTitle">Android / Google Calendar</h3>
+            <p class="calendar-sub-help">Set this up once on a computer. The Google Calendar Android app cannot add subscriptions directly.</p>
+            <ol class="calendar-sub-steps">
+              <li>Open this member portal on your computer and copy your subscription link above.</li>
+              <li>Open Google Calendar using the same Google account as your Android phone.</li>
+              <li>Under <strong>Other calendars</strong>, choose <strong>+ &gt; From URL</strong>, paste the link, and select <strong>Add calendar</strong>.</li>
+              <li>On your phone, open Google Calendar and select the lodge calendar in the menu. If it is missing, check <strong>Settings &gt; Show more</strong>, select the lodge calendar, and turn on <strong>Sync</strong>.</li>
+            </ol>
+            <div class="calendar-sub-actions">
+              <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" id="calendarSubGoogleLink" class="btn-post" target="_blank" rel="noopener noreferrer" style="display:none">Open Google Calendar (computer)</a>
+            </div>
+            <p class="calendar-sub-help">Google checks for updates periodically, so event changes may take time to appear. Subscribe using the link to receive future updates.</p>
+          </section>
+          <section class="calendar-sub-platform" aria-labelledby="calendarSubAppleTitle">
+            <h3 id="calendarSubAppleTitle">Apple Calendar</h3>
+            <div class="calendar-sub-actions">
+              <a href="#" id="calendarSubOpenLink" class="btn-post" style="display:none">Open in Apple Calendar</a>
+            </div>
+            <p class="calendar-sub-help">On iPhone or iPad, open the link and confirm the subscription. On Mac, if Calendar does not open automatically, copy the link and use File &gt; New Calendar Subscription.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-functions-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script src="member-access.js"></script>
+  <script>
+    (function () {
+      var auth = firebase.auth();
+      var db   = firebase.firestore();
+      var functionsApi = firebase.app().functions('us-central1');
+      var currentUser = null;
+      var unsubscribePosts = null;
+      var calendarFeedData = null;
+      var calendarFeedPending = false;
+
+      var authChecking = document.getElementById('authChecking');
+      var portalNav    = document.getElementById('portalNav');
+      var portalPage   = document.getElementById('portalPage');
+      var userDisplay  = document.getElementById('userDisplay');
+      var postsContainer = document.getElementById('postsContainer');
+      var calendarSubscribeBtn = document.getElementById('calendarSubscribeBtn');
+      var calendarSubModal = document.getElementById('calendarSubModal');
+      var calendarSubStatus = document.getElementById('calendarSubStatus');
+      var calendarSubUrl = document.getElementById('calendarSubUrl');
+      var calendarSubOpenLink = document.getElementById('calendarSubOpenLink');
+      var calendarSubGoogleLink = document.getElementById('calendarSubGoogleLink');
+      var calendarSubCopyBtn = document.getElementById('calendarSubCopyBtn');
+
+      // ── Auth guard ────────────────────────────────────────────────────────
+      auth.onAuthStateChanged(async function (user) {
+        if (!await window.lodgeRequireMember(user)) return;
+        currentUser = user;
+
+        // Show the portal UI
+        authChecking.style.display = 'none';
+        portalNav.style.display = '';
+        portalPage.style.display = '';
+
+        // Greet the user
+        var name = (user.displayName || user.email || 'Brother').split(' ')[0];
+        userDisplay.textContent = name;
+
+        // Check if admin and reveal admin link
+        db.doc('admins/' + user.uid).get().then(function(snap) {
+          if (snap.exists) {
+            document.getElementById('adminLink').style.display = 'inline-block';
+          }
+        });
+
+        // Start the live posts feed
+        startPostsFeed();
+      });
+
+      // ── Logout ────────────────────────────────────────────────────────────
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        if (unsubscribePosts) { unsubscribePosts(); }
+        auth.signOut().then(function () {
+          window.location.replace('login.html');
+        });
+      });
+
+      // ── Calendar subscription ───────────────────────────────────────────
+      calendarSubscribeBtn.addEventListener('click', function () {
+        openCalendarModal();
+        if (!calendarFeedData && !calendarFeedPending) {
+          fetchCalendarFeed();
+        }
+      });
+
+      calendarSubCopyBtn.addEventListener('click', function () {
+        if (!calendarSubUrl.value) { return; }
+        copyCalendarLink(calendarSubUrl.value);
+      });
+
+      calendarSubUrl.addEventListener('focus', function () {
+        this.select();
+      });
+
+      function fetchCalendarFeed() {
+        calendarFeedPending = true;
+        calendarSubscribeBtn.disabled = true;
+        calendarSubStatus.textContent = 'Preparing your subscription link\u2026';
+        calendarSubStatus.className = 'calendar-sub-status';
+        calendarSubUrl.style.display = 'none';
+        calendarSubOpenLink.style.display = 'none';
+        calendarSubGoogleLink.style.display = 'none';
+        calendarSubCopyBtn.style.display = 'none';
+
+        functionsApi.httpsCallable('getMemberCalendarFeed')({})
+          .then(function (result) {
+            calendarFeedPending = false;
+            calendarSubscribeBtn.disabled = false;
+            calendarFeedData = result.data || {};
+            showCalendarFeed();
+          })
+          .catch(function (err) {
+            calendarFeedPending = false;
+            calendarSubscribeBtn.disabled = false;
+            calendarSubStatus.textContent = 'Could not prepare the calendar link: ' + (err.message || 'Please try again.');
+            calendarSubStatus.className = 'calendar-sub-status error';
+          });
+      }
+
+      function showCalendarFeed() {
+        if (!calendarFeedData || !calendarFeedData.httpsUrl || !calendarFeedData.webcalUrl) {
+          calendarFeedData = null;
+          calendarSubStatus.textContent = 'Could not prepare the calendar link. Please try again.';
+          calendarSubStatus.className = 'calendar-sub-status error';
+          return;
+        }
+        calendarSubStatus.textContent = 'Your private subscription link is ready.';
+        calendarSubStatus.className = 'calendar-sub-status success';
+        calendarSubUrl.value = calendarFeedData.httpsUrl;
+        calendarSubUrl.style.display = 'block';
+        calendarSubOpenLink.href = calendarFeedData.webcalUrl;
+        calendarSubOpenLink.style.display = 'inline-flex';
+        calendarSubGoogleLink.style.display = 'inline-flex';
+        calendarSubCopyBtn.style.display = 'inline-flex';
+      }
+
+      function copyCalendarLink(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            calendarSubStatus.textContent = 'Subscription link copied.';
+            calendarSubStatus.className = 'calendar-sub-status success';
+          }).catch(function () {
+            fallbackCopyCalendarLink(text);
+          });
+          return;
+        }
+        fallbackCopyCalendarLink(text);
+      }
+
+      function fallbackCopyCalendarLink(text) {
+        calendarSubUrl.style.display = 'block';
+        calendarSubUrl.focus();
+        calendarSubUrl.select();
+        try {
+          if (!document.execCommand('copy')) {
+            throw new Error('Copy was not available.');
+          }
+          calendarSubStatus.textContent = 'Subscription link copied.';
+          calendarSubStatus.className = 'calendar-sub-status success';
+        } catch (err) {
+          calendarSubStatus.textContent = 'Copy failed. Select the link and copy it manually.';
+          calendarSubStatus.className = 'calendar-sub-status error';
+        }
+      }
+
+      window.closeCalendarModal = function () {
+        if (calendarSubModal.style.display === 'none') { return; }
+        calendarSubModal.style.display = 'none';
+        document.body.style.overflow = '';
+        calendarSubscribeBtn.focus();
+      };
+
+      window.handleCalendarModalBackdropClick = function (e) {
+        if (e.target === calendarSubModal) {
+          closeCalendarModal();
+        }
+      };
+
+      calendarSubModal.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') { return; }
+        var focusable = Array.prototype.filter.call(
+          calendarSubModal.querySelectorAll('button, a[href], input'),
+          function (el) { return !el.disabled && el.style.display !== 'none'; }
+        );
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+
+      function openCalendarModal() {
+        calendarSubModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        document.getElementById('calendarSubCloseBtn').focus();
+        if (calendarFeedData) {
+          showCalendarFeed();
+        }
+      }
+
+      // ── Live posts feed ──────────────────────────────────────────────────
+      function startPostsFeed() {
+        unsubscribePosts = db.collection('posts')
+          .orderBy('createdAt', 'desc')
+          .limit(100)
+          .onSnapshot(function (snapshot) {
+            postsContainer.innerHTML = '';
+
+            if (snapshot.empty) {
+              postsContainer.innerHTML = '<p class="no-posts">No messages yet \u2014 be the first to post!</p>';
+              return;
+            }
+
+            snapshot.forEach(function (doc) {
+              postsContainer.appendChild(buildPostCard(doc.id, doc.data()));
+            });
+          }, function (err) {
+            console.error('Posts feed error:', err);
+            postsContainer.innerHTML = '<p class="no-posts">Could not load messages. Please refresh.</p>';
+          });
+      }
+
+      function buildPostCard(id, data) {
+        var article = document.createElement('article');
+        article.className = 'post-card';
+
+        var ts   = data.createdAt ? data.createdAt.toDate() : new Date();
+        var time = relativeTime(ts);
+        var isOwn = currentUser && currentUser.uid === data.uid;
+
+        var header = document.createElement('div');
+        header.className = 'post-header';
+
+        var meta = document.createElement('div');
+        meta.className = 'post-meta';
+
+        var authorEl = document.createElement('span');
+        authorEl.className = 'post-author';
+        authorEl.textContent = data.displayName || 'Member';
+
+        var timeEl = document.createElement('span');
+        timeEl.className = 'post-time';
+        timeEl.textContent = time;
+        timeEl.title = ts.toLocaleString();
+
+        meta.appendChild(authorEl);
+        meta.appendChild(timeEl);
+        header.appendChild(meta);
+
+        if (isOwn) {
+          var delBtn = document.createElement('button');
+          delBtn.className = 'post-delete';
+          delBtn.textContent = 'Delete';
+          delBtn.setAttribute('aria-label', 'Delete your post');
+          delBtn.addEventListener('click', function () { deletePost(id); });
+          header.appendChild(delBtn);
+        }
+
+        var body = document.createElement('p');
+        body.className = 'post-text';
+        body.textContent = data.text;
+
+        article.appendChild(header);
+        article.appendChild(body);
+        return article;
+      }
+
+      function deletePost(id) {
+        if (!confirm('Are you sure you want to delete this post?')) { return; }
+        db.collection('posts').doc(id).delete().catch(function (err) {
+          alert('Could not delete post: ' + err.message);
+        });
+      }
+
+      // ── Compose & submit ─────────────────────────────────────────────────
+      var postForm    = document.getElementById('postForm');
+      var postText    = document.getElementById('postText');
+      var postSubmit  = document.getElementById('postSubmit');
+      var postError   = document.getElementById('postError');
+      var charCount   = document.getElementById('charCount');
+      var MAX = 1000;
+
+      postText.addEventListener('input', function () {
+        var len = postText.value.length;
+        charCount.textContent = len + ' / ' + MAX;
+        charCount.className = 'char-count' + (len > MAX ? ' over' : len > MAX * 0.85 ? ' warn' : '');
+      });
+
+      postForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        postError.style.display = 'none';
+        if (!currentUser) { return; }
+
+        var text = postText.value.trim();
+        if (!text) {
+          postError.textContent = 'Please write something before posting.';
+          postError.style.display = '';
+          return;
+        }
+        if (text.length > MAX) {
+          postError.textContent = 'Message exceeds 1,000 characters.';
+          postError.style.display = '';
+          return;
+        }
+
+        postSubmit.disabled = true;
+        postSubmit.textContent = 'Posting\u2026';
+
+        db.collection('posts').add({
+          uid:         currentUser.uid,
+          displayName: currentUser.displayName || currentUser.email.split('@')[0],
+          text:        text,
+          createdAt:   firebase.firestore.FieldValue.serverTimestamp()
+        })
+          .then(function () {
+            postText.value = '';
+            charCount.textContent = '0 / ' + MAX;
+            charCount.className = 'char-count';
+            postSubmit.disabled = false;
+            postSubmit.textContent = 'Post';
+          })
+          .catch(function (err) {
+            postSubmit.disabled = false;
+            postSubmit.textContent = 'Post';
+            postError.textContent = 'Could not post message: ' + err.message;
+            postError.style.display = '';
+          });
+      });
+
+      // ── Helpers ──────────────────────────────────────────────────────────
+      function relativeTime(date) {
+        var diff = Math.floor((Date.now() - date.getTime()) / 1000);
+        if (diff < 60)      { return 'just now'; }
+        if (diff < 3600)    { return Math.floor(diff / 60) + 'm ago'; }
+        if (diff < 86400)   { return Math.floor(diff / 3600) + 'h ago'; }
+        if (diff < 604800)  { return Math.floor(diff / 86400) + 'd ago'; }
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      // ── Member Directory ──────────────────────────────────────────────────
+      var dirLoaded = false;
+      var dirDataMap = {};
+
+      window.showMemberTab = function(tab) {
+        document.getElementById('panelBulletin').style.display  = tab === 'bulletin'  ? '' : 'none';
+        document.getElementById('panelDirectory').style.display = tab === 'directory' ? '' : 'none';
+        document.getElementById('tabBulletin').classList.toggle('active',  tab === 'bulletin');
+        document.getElementById('tabDirectory').classList.toggle('active', tab === 'directory');
+        if (tab === 'directory' && !dirLoaded) { loadDirectory(); dirLoaded = true; }
+      };
+
+      function loadDirectory() {
+        var grid = document.getElementById('dirGrid');
+        grid.innerHTML = '<p class="loading-msg" style="grid-column:1/-1">Loading members&hellip;</p>';
+        db.collection('members').get()
+          .then(function(snap) {
+            if (snap.empty) {
+              grid.innerHTML = '<p class="dir-empty" style="grid-column:1/-1">No member profiles yet. Be the first to <a href="profile.html">set up yours</a>!</p>';
+              return;
+            }
+            var members = [];
+            snap.forEach(function(doc) {
+              dirDataMap[doc.id] = doc.data();
+              members.push({ id: doc.id, data: doc.data() });
+            });
+            members.sort(function(a, b) {
+              return (a.data.displayName || '').localeCompare(b.data.displayName || '');
+            });
+            grid.innerHTML = '';
+            members.forEach(function(m) { grid.appendChild(buildDirCard(m.id, m.data)); });
+          })
+          .catch(function(err) {
+            grid.innerHTML = '<p class="dir-empty" style="grid-column:1/-1">Could not load directory.</p>';
+            console.error('Directory error:', err);
+          });
+      }
+
+      function buildDirCard(uid, d) {
+        var card = document.createElement('div');
+        card.className = 'member-dir-card';
+        card.addEventListener('click', function() { openMemberModal(uid); });
+
+        var avatarEl = document.createElement('div');
+        avatarEl.className = 'dir-card-avatar';
+        if (d.photoUrl) {
+          var img = document.createElement('img');
+          img.src = d.photoUrl; img.alt = d.displayName || '';
+          avatarEl.appendChild(img);
+        } else {
+          avatarEl.textContent = dirInitials(d.displayName);
+        }
+
+        var nameEl = document.createElement('p');
+        nameEl.className = 'dir-card-name';
+        nameEl.textContent = d.displayName || 'Member';
+
+        card.appendChild(avatarEl);
+        card.appendChild(nameEl);
+
+        if (d.degree) {
+          var degEl = document.createElement('div');
+          degEl.className = 'dir-card-degree';
+          degEl.textContent = d.degree;
+          card.appendChild(degEl);
+        }
+
+        if (d.currentOffice) {
+          var offEl = document.createElement('span');
+          offEl.className = 'office-badge';
+          offEl.style.cssText = 'font-size:.65rem;margin-top:.45rem;display:inline-block';
+          offEl.textContent = d.currentOffice;
+          card.appendChild(offEl);
+        }
+        return card;
+      }
+
+      function dirInitials(name) {
+        var parts = String(name || '').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        return String(name || '?')[0].toUpperCase();
+      }
+
+      // ── Member profile modal ──────────────────────────────────────────────
+      window.openMemberModal = function(uid) {
+        var d = dirDataMap[uid];
+        if (!d) return;
+
+        // Avatar
+        var avatarEl = document.getElementById('modalAvatar');
+        avatarEl.innerHTML = '';
+        if (d.photoUrl) {
+          var img = document.createElement('img');
+          img.src = d.photoUrl; img.alt = d.displayName || '';
+          avatarEl.appendChild(img);
+        } else {
+          avatarEl.textContent = dirInitials(d.displayName);
+        }
+
+        // Name
+        document.getElementById('modalName').textContent = d.displayName || 'Member';
+
+        // Top badges: degree + year
+        var topBadges = document.getElementById('modalTopBadges');
+        topBadges.innerHTML = '';
+        if (d.degree) {
+          var db2 = document.createElement('span');
+          db2.className = 'degree-badge';
+          db2.textContent = d.degree;
+          topBadges.appendChild(db2);
+        }
+        if (d.yearRaised) {
+          var yr = document.createElement('span');
+          yr.style.cssText = 'font-size:.8rem;color:var(--text-light);align-self:center';
+          yr.textContent = 'Raised ' + d.yearRaised;
+          topBadges.appendChild(yr);
+        }
+
+        // Body
+        var body = document.getElementById('modalBody');
+        body.innerHTML = '';
+
+        // Offices
+        var offArr = Array.isArray(d.offices) ? d.offices : [];
+        if (offArr.length) {
+          var sec = document.createElement('div');
+          sec.className = 'member-modal-section';
+          var h4 = document.createElement('h4');
+          h4.textContent = 'Offices Held';
+          sec.appendChild(h4);
+          var row = document.createElement('div');
+          row.className = 'badge-row';
+          offArr.forEach(function(o) {
+            var s = document.createElement('span');
+            s.className = 'office-badge';
+            s.textContent = o;
+            row.appendChild(s);
+          });
+          sec.appendChild(row);
+          body.appendChild(sec);
+        }
+
+        // Appendant bodies
+        var bodArr = Array.isArray(d.appendantBodies) ? d.appendantBodies : [];
+        if (bodArr.length) {
+          var sec2 = document.createElement('div');
+          sec2.className = 'member-modal-section';
+          var h4b = document.createElement('h4');
+          h4b.textContent = 'Appendant Bodies';
+          sec2.appendChild(h4b);
+          var row2 = document.createElement('div');
+          row2.className = 'badge-row';
+          bodArr.forEach(function(b) {
+            var s = document.createElement('span');
+            s.className = 'body-badge';
+            s.textContent = b;
+            row2.appendChild(s);
+          });
+          sec2.appendChild(row2);
+          body.appendChild(sec2);
+        }
+
+        // Bio
+        if (d.bio) {
+          var sec3 = document.createElement('div');
+          sec3.className = 'member-modal-section';
+          var h4c = document.createElement('h4');
+          h4c.textContent = 'About';
+          sec3.appendChild(h4c);
+          var p = document.createElement('p');
+          p.textContent = d.bio;
+          sec3.appendChild(p);
+          body.appendChild(sec3);
+        }
+
+        // Birthday
+        if (d.birthday) {
+          var sec4 = document.createElement('div');
+          sec4.className = 'member-modal-section';
+          var h4d = document.createElement('h4');
+          h4d.textContent = 'Birthday';
+          sec4.appendChild(h4d);
+          var p2 = document.createElement('p');
+          p2.textContent = formatBday(d.birthday);
+          sec4.appendChild(p2);
+          body.appendChild(sec4);
+        }
+
+        // Members-only contact info (never shown on public website modal)
+        if (d.contactPhone || d.contactEmail) {
+          var sec5 = document.createElement('div');
+          sec5.className = 'member-modal-section';
+          var h4e = document.createElement('h4');
+          h4e.textContent = 'Contact Information';
+          sec5.appendChild(h4e);
+
+          if (d.contactPhone) {
+            var p3 = document.createElement('p');
+            var strongPhone = document.createElement('strong');
+            strongPhone.textContent = 'Phone:';
+            var phoneLink = document.createElement('a');
+            phoneLink.href = 'tel:' + String(d.contactPhone).replace(/\s+/g, '');
+            phoneLink.textContent = String(d.contactPhone);
+            p3.appendChild(strongPhone);
+            p3.appendChild(document.createTextNode(' '));
+            p3.appendChild(phoneLink);
+            sec5.appendChild(p3);
+          }
+          if (d.contactEmail) {
+            var p4 = document.createElement('p');
+            var strongEmail = document.createElement('strong');
+            strongEmail.textContent = 'Email:';
+            var emailLink = document.createElement('a');
+            emailLink.href = 'mailto:' + String(d.contactEmail);
+            emailLink.textContent = String(d.contactEmail);
+            p4.appendChild(strongEmail);
+            p4.appendChild(document.createTextNode(' '));
+            p4.appendChild(emailLink);
+            sec5.appendChild(p4);
+          }
+
+          body.appendChild(sec5);
+        }
+
+        document.getElementById('memberModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.closeMemberModal = function() {
+        document.getElementById('memberModal').style.display = 'none';
+        document.body.style.overflow = '';
+      };
+
+      window.handleModalBackdropClick = function(e) {
+        if (e.target === document.getElementById('memberModal')) {
+          closeMemberModal();
+        }
+      };
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeMemberModal();
+          closeCalendarModal();
+        }
+      });
+
+      function formatBday(value) {
+        var months = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+        var raw = String(value || '').trim();
+        var ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (ymd) {
+          var y = parseInt(ymd[1], 10);
+          var mY = parseInt(ymd[2], 10);
+          var dY = parseInt(ymd[3], 10);
+          var dt = new Date(y, mY - 1, dY);
+          if (dt.getFullYear() === y && dt.getMonth() === (mY - 1) && dt.getDate() === dY) {
+            return months[mY - 1] + ' ' + dY + ', ' + y;
+          }
+        }
+        var parts = raw.split('-');
+        if (parts.length === 2) {
+          var m = parseInt(parts[0], 10);
+          var dd = parseInt(parts[1], 10);
+          if (m >= 1 && m <= 12 && dd >= 1 && dd <= 31) return months[m - 1] + ' ' + dd;
+        }
+        return value;
+      }
+
+    }());
+  </script>
+</body>
+</html>

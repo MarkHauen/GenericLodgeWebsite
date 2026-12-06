@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isMember() {
+      return request.auth != null && (isAdmin()
+        || get(/databases/$(database)/documents/memberApprovals/$(request.auth.uid)).data.status == 'approved');
+    }
+
+    match /memberApprovals/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // ── Forum posts ──────────────────────────────────────────────────────────
+    match /posts/{postId} {
+      allow read: if isMember();
+
+      // Only authenticated members can create posts
+      allow create: if isMember()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.keys().hasAll(['uid', 'displayName', 'text', 'createdAt']);
+
+      // Only the original author can delete their own post
+      allow delete: if isMember()
+        && request.auth.uid == resource.data.uid;
+
+      // No editing once posted
+      allow update: if false;
+    }
+
+    // ── Admins ───────────────────────────────────────────────────────────────
+    match /admins/{uid} {
+      // Any authenticated user may read their own admin doc (to check admin status)
+      // Admins may read all admin docs (for the admin panel user list)
+      allow read: if request.auth != null
+        && (request.auth.uid == uid
+            || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+
+      // Only existing admins may write admin docs (add or remove admins)
+      // Cannot be used to self-promote; bootstrap is handled by a Cloud Function
+      allow write: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Announcements ────────────────────────────────────────────────────────
+    match /announcements/{id} {
+      // Public read so the main page can display active announcements
+      allow read: if true;
+
+      // Only admins may create, edit, or delete announcements
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 2000;
+
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Events ───────────────────────────────────────────────────────────────
+    match /events/{id} {
+      // Public read so the main page calendar can display events
+      allow read: if true;
+
+      // Only admins may create, edit, or delete events
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200;
+
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── News ─────────────────────────────────────────────────────────────────
+    match /news/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 150;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Photos ───────────────────────────────────────────────────────────────
+    match /photos/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.label is string
+        && request.resource.data.label.size() > 0
+        && request.resource.data.label.size() <= 80;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Community ──────────────────────────────────────────────────────────
+    match /community/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Members ────────────────────────────────────────────────────────────
+    match /members/{uid} {
+      // Any logged-in member may read all profiles;
+      // public profiles are readable by anyone (for the public website section)
+      allow read: if isMember()
+                  || resource.data.isPublic == true;
+      // Members can write their own profile; admins can write any
+      allow write: if isMember()
+        && (request.auth.uid == uid
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60;
+    }
+
+    // ── History ────────────────────────────────────────────────────────────
+    match /history/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Site content (singleton docs) ────────────────────────────────────
+    match /siteContent/{id} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Rental inquiries ───────────────────────────────────────────────────
+    match /rentalInquiries/{id} {
+      allow create: if false;
+
+      // Admin-only management and review
+      allow read, update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ── Admin settings (smtp config, alert lists, etc.) ─────────────────
+    match /adminSettings/{id} {
+      allow read, write: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Block everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

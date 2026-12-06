@@ -1,0 +1,10 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "storage": { "rules": "storage.rules" },
+  "emulators": {
+    "auth": { "port": 9095 },
+    "firestore": { "port": 8085 },
+    "storage": { "port": 9195 },
+    "ui": { "enabled": false }
+  }
+}

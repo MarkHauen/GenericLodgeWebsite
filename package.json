@@ -1,0 +1,20 @@
+{
+  "name": "generic-lodge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Customizable lodge website with a Firebase member portal and administration",
+  "license": "MIT",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/build.js --emulator && firebase emulators:start --project demo-lodge",
+    "test": "npm run build && node --test tests/*.test.js functions/*.test.js",
+    "test:rules": "npm run build && firebase emulators:exec --only auth,firestore,storage --project demo-lodge --config firebase.test.json \"node --test functions/*.test.js\"",
+    "check": "node scripts/check.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.13.0",
+    "firebase-tools": "^15.0.0"
+  }
+}

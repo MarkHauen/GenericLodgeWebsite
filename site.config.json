@@ -1,0 +1,19 @@
+{
+  "name": "Your Lodge",
+  "number": "000",
+  "address": "123 Example Street",
+  "locality": "Your Town, Your Region",
+  "jurisdiction": "Your Jurisdiction",
+  "grandLodge": "Your Grand Lodge",
+  "grandLodgeUrl": "https://example.org/",
+  "communityUrl": "https://example.org/",
+  "mapUrl": "https://example.org/",
+  "phone": "(202) 555-0100",
+  "phoneLink": "+12025550100",
+  "meetingSchedule": "Contact the lodge for meeting dates",
+  "meetingTime": "Contact the lodge for meeting times",
+  "eventTime": "7:00 PM",
+  "timeZone": "UTC",
+  "primaryColor": "#1a2744",
+  "accentColor": "#c9a84c"
+}

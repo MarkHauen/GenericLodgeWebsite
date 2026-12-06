@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" role="img" aria-label="Add your lodge photograph">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#1a2744"/><stop offset="1" stop-color="#354a65"/></linearGradient></defs>
+  <path fill="url(#bg)" d="M0 0h1000v650H0z"/>
+  <g stroke="#c9a84c" fill="none" opacity=".4"><path d="m500 65 270 260-270 260-270-260z"/><path d="m500 115 220 210-220 210-220-210z"/></g>
+  <path fill="none" stroke="#e8cc80" stroke-width="8" d="m420 315 80 85 80-85m-150 95 70-175 70 175"/>
+  <text x="500" y="480" fill="#f8f4ec" font-family="Georgia,serif" font-size="28" text-anchor="middle">Your lodge. Your community.</text>
+</svg>

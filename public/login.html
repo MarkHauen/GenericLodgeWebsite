@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Login | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+
+    <a href="index.html" class="auth-logo">
+      <img src="assets/emblem.svg" alt="Square and Compass">
+      <div class="auth-logo-text">
+        <div class="auth-lodge-name">{{name}}</div>
+        <div class="auth-lodge-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+      </div>
+    </a>
+
+    <div class="auth-divider"></div>
+
+    <h1 class="auth-title">Member Login</h1>
+    <p class="auth-subtitle">Sign in to access the member portal</p>
+
+    <div id="errorMsg" class="auth-error" style="display:none"></div>
+    <div id="accessPanel" style="display:none">
+      <p id="accessStatus" class="auth-subtitle" role="status"></p>
+      <button type="button" class="btn btn-gold btn-block" id="checkAccessBtn">Check Status</button>
+      <button type="button" class="btn btn-block" id="signOutBtn">Sign Out</button>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="email" required placeholder="brother@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-gold btn-block" id="submitBtn">Sign In</button>
+      <button type="button" class="btn btn-block" id="resetPasswordBtn">Forgot Password?</button>
+      <p id="resetStatus" class="auth-subtitle" role="status" style="display:none"></p>
+    </form>
+
+    <p class="auth-switch">Not yet registered? <a href="signup.html">Request Access</a></p>
+    <a href="index.html" class="auth-back">&larr; Back to lodge website</a>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-functions-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script>
+    (function () {
+      var auth = firebase.auth();
+      var form = document.getElementById('loginForm');
+      var errorMsg = document.getElementById('errorMsg');
+      var submitBtn = document.getElementById('submitBtn');
+      var resetBtn = document.getElementById('resetPasswordBtn');
+      var resetStatus = document.getElementById('resetStatus');
+      resetBtn.addEventListener('click', function () {
+        var emailInput = document.getElementById('email');
+        if (!emailInput.value.trim() || !emailInput.checkValidity()) {
+          showError('Enter your email address above to request a reset link.');
+          emailInput.focus();
+          return;
+        }
+        errorMsg.style.display = 'none';
+        resetStatus.style.display = 'none';
+        resetBtn.disabled = true;
+        auth.sendPasswordResetEmail(emailInput.value.trim()).then(function () {
+          resetStatus.textContent = 'If an account exists for that address, a password reset link has been sent.';
+          resetStatus.style.display = 'block';
+        }).catch(function (error) {
+          if (error.code === 'auth/user-not-found') {
+            resetStatus.textContent = 'If an account exists for that address, a password reset link has been sent.';
+            resetStatus.style.display = 'block';
+          } else showError('Unable to request a reset link. Please try again later.');
+        }).finally(function () { resetBtn.disabled = false; });
+      });
+
+      var accessPanel = document.getElementById('accessPanel');
+      var accessStatus = document.getElementById('accessStatus');
+      var checkAccessBtn = document.getElementById('checkAccessBtn');
+      var checkingAccess = false;
+
+      auth.onAuthStateChanged(function (user) {
+        form.style.display = user ? 'none' : '';
+        accessPanel.style.display = user ? '' : 'none';
+        document.querySelector('.auth-switch').style.display = user ? 'none' : '';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+        if (user) checkAccess();
+      });
+
+      function checkAccess() {
+        if (checkingAccess || !auth.currentUser) return;
+        var uid = auth.currentUser.uid;
+        checkingAccess = true;
+        checkAccessBtn.disabled = true;
+        errorMsg.style.display = 'none';
+        accessStatus.textContent = 'Checking member access...';
+        firebase.app().functions('us-central1').httpsCallable('getMemberAccess')({})
+          .then(function (result) {
+            if (!auth.currentUser || auth.currentUser.uid !== uid) return;
+            if (result.data.status === 'approved') {
+              window.location.replace('members.html');
+            } else if (result.data.status === 'deleted' || result.data.status === 'deleting') {
+              return auth.signOut().then(function () {
+                showError('This account has been removed. Contact the lodge secretary with any questions.');
+              });
+            } else if (result.data.status === 'rejected') {
+              accessStatus.textContent = 'Your access request was not approved. Contact the lodge secretary with any questions.';
+            } else {
+              accessStatus.textContent = 'Your account is awaiting admin approval. Member access is not available yet.';
+            }
+          })
+          .catch(function () {
+            accessStatus.textContent = 'Unable to check your approval status. Please try again.';
+          })
+          .finally(function () {
+            checkingAccess = false;
+            checkAccessBtn.disabled = false;
+          });
+      }
+
+      checkAccessBtn.addEventListener('click', checkAccess);
+      document.getElementById('signOutBtn').addEventListener('click', function () {
+        auth.signOut().catch(function () { showError('Could not sign out. Please try again.'); });
+      });
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.display = '';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errorMsg.style.display = 'none';
+
+        var email = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+
+        if (!email || !password) {
+          showError('Please enter your email and password.');
+          return;
+        }
+
+        if (window.lodgeLogEvent) {
+          window.lodgeLogEvent('login_attempt', { method: 'email' });
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in\u2026';
+
+        auth.signInWithEmailAndPassword(email, password)
+          .then(function () {
+            if (window.lodgeLogEvent) {
+              window.lodgeLogEvent('login_success', { method: 'email' });
+            }
+          })
+          .catch(function (err) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+            var msg = 'Incorrect email or password.';
+            if (err.code === 'auth/too-many-requests') {
+              msg = 'Too many failed attempts. Please wait a moment and try again.';
+            } else if (err.code === 'auth/user-disabled') {
+              msg = 'This account has been disabled. Contact the lodge secretary.';
+            }
+            if (window.lodgeLogEvent) {
+              window.lodgeLogEvent('login_error', { code: err.code || 'unknown' });
+            }
+            showError(msg);
+          });
+      });
+    }());
+  </script>
+</body>
+</html>

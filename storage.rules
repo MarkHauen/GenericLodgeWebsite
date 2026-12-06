@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    function isMember() {
+      return request.auth != null && (isAdmin()
+        || firestore.get(/databases/(default)/documents/memberApprovals/$(request.auth.uid)).data.status == 'approved');
+    }
+    function isImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|gif|webp)');
+    }
+    match /{section}/{fileName} {
+      allow read: if section in ['about', 'news', 'photos', 'community', 'history'];
+      allow create, update: if section in ['about', 'news', 'photos', 'community', 'history']
+        && isAdmin() && isImage();
+      allow delete: if section in ['about', 'news', 'photos', 'community', 'history'] && isAdmin();
+    }
+    match /profile-photos/{uid}/{fileName} {
+      allow read: if true;
+      allow create, update: if isMember() && request.auth.uid == uid && isImage();
+      allow delete: if isMember() && request.auth.uid == uid;
+    }
+  }
+}

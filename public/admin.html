@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="members-page">
+
+  <!-- Auth-checking overlay -->
+  <div class="auth-checking" id="authChecking">
+    <p>Loading&hellip;</p>
+  </div>
+
+  <!-- Portal navbar -->
+  <nav class="portal-nav" id="portalNav" style="display:none">
+    <div class="portal-nav-inner">
+      <a href="index.html" class="portal-brand">
+        <img src="assets/emblem.svg" alt="Square and Compass">
+        <div>
+          <div class="portal-brand-name">{{name}}</div>
+          <div class="portal-brand-sub">Admin Panel &middot; #{{number}}</div>
+        </div>
+      </a>
+      <div class="portal-user-area">
+        <span class="portal-greeting">Welcome, <strong id="userDisplay"></strong></span>
+        <a href="members.html" class="btn-portal-link">Member Portal</a>
+        <button class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="portal-page" id="portalPage" style="display:none">
+    <div class="forum-banner">
+      <div class="inner">
+        <img src="assets/emblem.svg" alt="" class="forum-banner-icon">
+        <div>
+          <h1>Admin Panel</h1>
+          <p>Manage site announcements and admin users for {{name}} #{{number}}.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-member-tabs">
+      <button class="member-tab active" id="tabAnnouncements" onclick="showTab('announcements')">Announcements</button>
+      <button class="member-tab" id="tabAbout" onclick="showTab('about')">About</button>
+      <button class="member-tab" id="tabNews" onclick="showTab('news')">News</button>
+      <button class="member-tab" id="tabPhotos" onclick="showTab('photos')">Gallery Photos</button>
+      <button class="member-tab" id="tabEvents" onclick="showTab('events')">Events</button>
+      <button class="member-tab" id="tabRentals" onclick="showTab('rentals')">Rentals</button>
+      <button class="member-tab" id="tabCommunity" onclick="showTab('community')">Community</button>
+      <button class="member-tab" id="tabHistory" onclick="showTab('history')">History</button>
+      <button class="member-tab" id="tabMemberRequests" onclick="showTab('memberRequests')">Member Requests <span id="memberRequestCount"></span></button>
+      <button class="member-tab" id="tabAdmins" onclick="showTab('admins')">Admin Users</button>
+    </div>
+
+    <div class="admin-panel" id="panelMemberRequests" style="display:none">
+      <div class="admin-panel-inner">
+        <h2>Member Requests</h2>
+        <div class="form-group">
+          <label for="memberRequestFilter">Status</label>
+          <select id="memberRequestFilter">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="deleting">Deletion Incomplete</option>
+          </select>
+        </div>
+        <div id="memberRequestError" class="auth-error" role="alert" style="display:none"></div>
+        <div id="memberRequestSuccess" role="status"></div>
+        <div id="memberRequestList"><p class="loading-msg">Loading requests&hellip;</p></div>
+        <button type="button" class="btn-cancel" id="refreshMemberRequests">Refresh</button>
+      </div>
+    </div>
+
+    <!-- ── About panel ─────────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelAbout" style="display:none">
+      <div class="admin-panel-inner">
+        <div class="compose-card">
+          <h3>About Section Content</h3>
+          <p class="admin-hint">Update the public homepage &ldquo;Who We Are&rdquo; section.</p>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:0">
+            <button class="btn-post" id="importAboutBtn" type="button" style="background:var(--navy);border-color:var(--navy)">Import Current Page Content</button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:0 0 180px">
+              <label for="aboutTagInput">Tag</label>
+              <input type="text" id="aboutTagInput" maxlength="40" placeholder="Who We Are">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="aboutTitleInput">Heading <span class="req">*</span></label>
+              <input type="text" id="aboutTitleInput" maxlength="120" placeholder="A Brotherhood Rooted in Community">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Section Image <span style="font-size:.78rem;color:var(--text-light)">(JPG, PNG, WebP, GIF &mdash; max 5 MB)</span></label>
+            <input type="hidden" id="aboutImageUrl" value="">
+            <input type="hidden" id="aboutImageStoragePath" value="">
+            <div id="aboutImageCurrentWrap" style="display:none;margin-bottom:.6rem">
+              <img id="aboutImageCurrent" src="" alt="" class="news-img-preview">
+              <button type="button" class="btn-sm btn-del" style="margin-top:.35rem" onclick="removeAboutImage()">Remove image</button>
+            </div>
+            <input type="file" id="aboutImageFile" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input">
+            <div id="aboutUploadProgress" style="display:none;font-size:.82rem;color:var(--text-light);margin-top:.3rem">Uploading image&hellip;</div>
+            <small class="admin-hint" style="display:block;margin-top:.25rem">Upload a section photo to replace the current image.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="aboutP1Input">Paragraph 1 <span class="req">*</span></label>
+            <textarea id="aboutP1Input" rows="3" maxlength="900"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="aboutP2Input">Paragraph 2 <span class="req">*</span></label>
+            <textarea id="aboutP2Input" rows="3" maxlength="900"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="aboutP3Input">Paragraph 3 <span class="req">*</span></label>
+            <textarea id="aboutP3Input" rows="2" maxlength="500"></textarea>
+          </div>
+
+          <h4 style="font-size:.9rem;color:var(--navy);margin:.35rem 0 .75rem">Facts Grid</h4>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactVal1">Fact 1 Value <span class="req">*</span></label>
+              <input type="text" id="aboutFactVal1" maxlength="60">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactLbl1">Fact 1 Label <span class="req">*</span></label>
+              <input type="text" id="aboutFactLbl1" maxlength="60">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactVal2">Fact 2 Value <span class="req">*</span></label>
+              <input type="text" id="aboutFactVal2" maxlength="60">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactLbl2">Fact 2 Label <span class="req">*</span></label>
+              <input type="text" id="aboutFactLbl2" maxlength="60">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactVal3">Fact 3 Value <span class="req">*</span></label>
+              <input type="text" id="aboutFactVal3" maxlength="60">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactLbl3">Fact 3 Label <span class="req">*</span></label>
+              <input type="text" id="aboutFactLbl3" maxlength="60">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactVal4">Fact 4 Value <span class="req">*</span></label>
+              <input type="text" id="aboutFactVal4" maxlength="60">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="aboutFactLbl4">Fact 4 Label <span class="req">*</span></label>
+              <input type="text" id="aboutFactLbl4" maxlength="60">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-post" id="saveAboutBtn">Save About Section</button>
+          </div>
+          <div class="auth-error" id="aboutError" style="display:none"></div>
+          <div class="auth-error success" id="aboutSuccess" style="display:none"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Announcements panel ─────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelAnnouncements">
+      <div class="admin-panel-inner">
+
+        <!-- New announcement form -->
+        <div class="compose-card">
+          <h3 id="formTitle">New Announcement</h3>
+          <input type="hidden" id="editingId" value="">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="annTitle">Title <span class="req">*</span></label>
+              <input type="text" id="annTitle" maxlength="200" placeholder="e.g. Lodge Meeting Cancelled">
+            </div>
+            <div class="form-group" style="flex:0 0 160px">
+              <label for="annCategory">Category</label>
+              <select id="annCategory">
+                <option value="notice">Notice</option>
+                <option value="event">Event</option>
+                <option value="alert">Alert</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="annBody">Body <span class="req">*</span></label>
+            <textarea id="annBody" maxlength="2000" rows="4" placeholder="Announcement details…"></textarea>
+            <div class="char-counter"><span id="annBodyCount">0</span> / 2000</div>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="annActive" checked>
+            <label for="annActive">Show on main page immediately</label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="annPinned">
+            <label for="annPinned">Pin to top</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitAnn">Post Announcement</button>
+            <button class="btn-cancel" id="cancelEdit" style="display:none" onclick="cancelEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="annError" style="display:none"></div>
+        </div>
+
+        <!-- Announcements list -->
+        <div id="annList">
+          <div class="loading-msg" id="annLoading">Loading announcements&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Community panel ──────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelCommunity" style="display:none">
+      <div class="admin-panel-inner">
+
+        <div class="compose-card">
+          <h3 id="commFormTitle">Add Community Card</h3>
+          <input type="hidden" id="editingCommId" value="">
+          <div class="form-row">
+            <div class="form-group" style="flex:2">
+              <label for="commTitle">Title <span class="req">*</span></label>
+              <input type="text" id="commTitle" maxlength="120" placeholder="e.g. Community Partnership">
+            </div>
+            <div class="form-group" style="flex:0 0 110px">
+              <label for="commOrder">Display Order</label>
+              <input type="number" id="commOrder" min="1" max="99" value="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="commDescription">Description <span class="req">*</span></label>
+            <textarea id="commDescription" rows="3" maxlength="500" placeholder="Brief description of this community activity or partnership&hellip;"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="commLinkUrl">External Link <span style="font-size:.78rem;color:var(--text-light)">(optional &mdash; clicking the card opens this URL)</span></label>
+            <input type="url" id="commLinkUrl" placeholder="https://example.com">
+          </div>
+          <div class="form-group">
+            <label>Image <span class="req">*</span> <span style="font-size:.78rem;color:var(--text-light)">(JPG, PNG, WebP &mdash; max 5 MB)</span></label>
+            <input type="hidden" id="commImageUrl" value="">
+            <div id="commImageCurrentWrap" style="display:none;margin-bottom:.6rem">
+              <img id="commImageCurrent" src="" alt="" class="news-img-preview">
+              <button type="button" class="btn-sm btn-del" style="margin-top:.35rem" onclick="removeCommImage()">Remove image</button>
+            </div>
+            <input type="file" id="commImageFile" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input">
+            <div id="commImagePreviewWrap" style="display:none;margin-top:.5rem">
+              <img id="commImagePreview" src="" alt="Preview" class="news-img-preview">
+            </div>
+            <div id="commUploadProgress" style="display:none;font-size:.82rem;color:var(--text-light);margin-top:.3rem">Uploading image&hellip;</div>
+          </div>
+          <div class="form-group">
+            <label for="commImageAlt">Image Alt Text</label>
+            <input type="text" id="commImageAlt" maxlength="150" placeholder="Brief description for accessibility">
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="commActive" checked>
+            <label for="commActive">Show on website</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitComm">Add Card</button>
+            <button class="btn-cancel" id="cancelCommEditBtn" style="display:none" onclick="cancelCommEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="commError" style="display:none"></div>
+        </div>
+
+        <div id="commList">
+          <div class="loading-msg" id="commLoading">Loading community cards&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── History panel ────────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelHistory" style="display:none">
+      <div class="admin-panel-inner">
+
+        <div class="compose-card">
+          <h3 id="histFormTitle">Add History Article</h3>
+          <input type="hidden" id="editingHistId" value="">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="histTitle">Title <span class="req">*</span></label>
+              <input type="text" id="histTitle" maxlength="200" placeholder="e.g. The Lodge is Founded">
+            </div>
+            <div class="form-group" style="flex:0 0 175px">
+              <label for="histEra">Era / Period <span style="font-size:.75rem;color:var(--text-light)">(optional)</span></label>
+              <input type="text" id="histEra" maxlength="60" placeholder="e.g. 1865&ndash;1900">
+            </div>
+            <div class="form-group" style="flex:0 0 110px">
+              <label for="histOrder">Display Order</label>
+              <input type="number" id="histOrder" min="1" max="999" value="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="histBody">Article Text <span class="req">*</span> &nbsp;<span style="font-size:.78rem;color:var(--text-light)"><span id="histBodyCount">0</span>/5000</span></label>
+            <textarea id="histBody" rows="8" maxlength="5000" placeholder="Write the article here. Use blank lines to separate paragraphs."></textarea>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="histActive" checked>
+            <label for="histActive">Show on history page</label>
+          </div>
+          <div class="form-group" style="margin-top:.75rem">
+            <label>Photos <span style="font-size:.75rem;color:var(--text-light)">(optional &mdash; up to 10 images)</span></label>
+            <div id="histPhotosList"></div>
+            <button type="button" id="addHistPhotoBtn" class="btn-cancel" style="font-size:.82rem;padding:.4rem .9rem;margin-top:.3rem">+ Add Photo</button>
+            <input type="file" id="histPhotoFileInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" multiple>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitHist">Save Article</button>
+            <button class="btn-cancel" id="cancelHistEditBtn" style="display:none" onclick="cancelHistEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="histError" style="display:none"></div>
+        </div>
+
+        <div id="histList">
+          <div class="loading-msg" id="histLoading">Loading articles&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Admin users panel ───────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelAdmins" style="display:none">
+      <div class="admin-panel-inner">
+
+        <!-- Add admin form -->
+        <div class="compose-card">
+          <h3>Add Admin User</h3>
+          <p class="admin-hint">Enter the member&rsquo;s Firebase UID to grant admin access. You can find UIDs in the Firebase Console under Authentication &rarr; Users.</p>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="newAdminUid">User UID <span class="req">*</span></label>
+              <input type="text" id="newAdminUid" placeholder="e.g. abc123XYZ...">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="addAdminBtn">Add Admin</button>
+          </div>
+          <div class="auth-error" id="adminError" style="display:none"></div>
+          <div class="auth-error success" id="adminSuccess" style="display:none"></div>
+        </div>
+
+        <!-- Admins list -->
+        <div id="adminList">
+          <div class="loading-msg" id="adminLoading">Loading admins&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── News panel ────────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelNews" style="display:none">
+      <div class="admin-panel-inner">
+
+        <div class="compose-card">
+          <h3 id="newsFormTitle">Add News Post</h3>
+          <input type="hidden" id="editingNewsId" value="">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="newsTitle">Title <span class="req">*</span></label>
+              <input type="text" id="newsTitle" maxlength="150" placeholder="e.g. Example: Lodge News">
+            </div>
+            <div class="form-group" style="flex:0 0 150px">
+              <label for="newsTag">Tag</label>
+              <select id="newsTag">
+                <option value="Degrees">Degrees</option>
+                <option value="Facilities">Facilities</option>
+                <option value="Events">Events</option>
+                <option value="Community">Community</option>
+                <option value="Officers">Officers</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:0 0 170px">
+              <label for="newsDate">Date <span class="req">*</span></label>
+              <input type="date" id="newsDate">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newsBody">Body <span class="req">*</span> &nbsp;<span style="font-size:.78rem;color:var(--text-light)"><span id="newsBodyCount">0</span>/1000</span></label>
+            <textarea id="newsBody" rows="4" maxlength="1000" placeholder="News article text&hellip; Use blank lines to separate paragraphs."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Photos <span style="font-size:.78rem;color:var(--text-light)">(optional &mdash; upload multiple JPG, PNG, GIF, WebP files, max 5 MB each)</span></label>
+            <input type="file" id="newsImageFiles" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input" multiple>
+            <div id="newsUploadProgress" style="display:none;font-size:.82rem;color:var(--text-light);margin-top:.3rem">Uploading image&hellip;</div>
+            <div id="newsImageCurrentWrap" style="display:none;margin-top:.6rem">
+              <div id="newsImagesList" class="news-media-list"></div>
+            </div>
+            <small class="admin-hint" style="display:block;margin-top:.35rem">Click <strong>Set Featured</strong> on one photo. The featured image appears on the homepage card and first in the public modal.</small>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="newsActive" checked>
+            <label for="newsActive">Show on website</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitNews">Add Post</button>
+            <button class="btn-cancel" id="cancelNewsEditBtn" style="display:none" onclick="cancelNewsEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="newsError" style="display:none"></div>
+        </div>
+
+        <div id="newsList">
+          <div class="loading-msg" id="newsLoading">Loading news&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Photos panel ──────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelPhotos" style="display:none">
+      <div class="admin-panel-inner">
+
+        <div class="compose-card">
+          <h3 id="photoFormTitle">Add Gallery Photo</h3>
+          <input type="hidden" id="editingPhotoId" value="">
+          <div class="form-group">
+            <label>Photo <span class="req">*</span> <span style="font-size:.78rem;color:var(--text-light)">(JPG, PNG, WebP &mdash; max 5 MB)</span></label>
+            <input type="hidden" id="photoUrl" value="">
+            <div id="photoCurrentWrap" style="display:none;margin-bottom:.6rem">
+              <img id="photoCurrent" src="" alt="" class="news-img-preview">
+              <button type="button" class="btn-sm btn-del" style="margin-top:.35rem" onclick="removePhotoImage()">Remove image</button>
+            </div>
+            <input type="file" id="photoFile" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input">
+            <div id="photoPreviewWrap" style="display:none;margin-top:.5rem">
+              <img id="photoPreview" src="" alt="Preview" class="news-img-preview">
+            </div>
+            <div id="photoUploadProgress" style="display:none;font-size:.82rem;color:var(--text-light);margin-top:.3rem">Uploading image&hellip;</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:2">
+              <label for="photoLabel">Hover Label <span class="req">*</span></label>
+              <input type="text" id="photoLabel" maxlength="80" placeholder="e.g. Lodge Room">
+            </div>
+            <div class="form-group" style="flex:2">
+              <label for="photoAlt">Alt Text</label>
+              <input type="text" id="photoAlt" maxlength="150" placeholder="Brief description for accessibility">
+            </div>
+            <div class="form-group" style="flex:0 0 110px">
+              <label for="photoOrder">Display Order</label>
+              <input type="number" id="photoOrder" min="1" max="99" value="1">
+            </div>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="photoActive" checked>
+            <label for="photoActive">Show on website</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitPhoto">Add Photo</button>
+            <button class="btn-cancel" id="cancelPhotoEditBtn" style="display:none" onclick="cancelPhotoEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="photoError" style="display:none"></div>
+        </div>
+
+        <p style="font-size:.82rem;color:var(--text-light);margin:.2rem 0 .8rem">Photos are sorted by <strong>Display Order</strong>. The photo with order 1 appears as the large featured image in the gallery.</p>
+        <div id="photoList">
+          <div class="loading-msg" id="photoLoading">Loading photos&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Events panel ──────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelEvents" style="display:none">
+      <div class="admin-panel-inner">
+
+        <!-- Single event form -->
+        <div class="compose-card">
+          <h3 id="evFormTitle">Add Event</h3>
+          <input type="hidden" id="editingEvId" value="">
+          <div class="form-row">
+            <div class="form-group" style="flex:0 0 175px">
+              <label for="evDate">Date <span class="req">*</span></label>
+              <input type="date" id="evDate">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="evTitle">Title <span class="req">*</span></label>
+              <input type="text" id="evTitle" maxlength="200" placeholder="e.g. Regular Communication">
+            </div>
+            <div class="form-group" style="flex:0 0 145px">
+              <label for="evType">Type</label>
+              <select id="evType">
+                <option value="meeting">Meeting</option>
+                <option value="degree">Degree</option>
+                <option value="special">Special</option>
+                <option value="social">Social</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="evTime">Time</label>
+              <input type="text" id="evTime" value="{{eventTime}}" placeholder="7:30 PM">
+            </div>
+            <div class="form-group" style="flex:2">
+              <label for="evTimeNote">Time Note</label>
+              <input type="text" id="evTimeNote" placeholder="e.g. Dinner at 6:30 PM">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="evLocation">Location</label>
+            <input type="text" id="evLocation" value="{{address}}, {{locality}}" placeholder="Location">
+          </div>
+          <div class="form-group">
+            <label for="evDesc">Description <span style="font-size:.78rem;color:var(--text-light)">(optional)</span></label>
+            <textarea id="evDesc" rows="2" maxlength="500" placeholder="Additional details for this event&hellip;"></textarea>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="evActive" checked>
+            <label for="evActive">Show on calendar</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="submitEv">Add Event</button>
+            <button class="btn-cancel" id="cancelEvEditBtn" style="display:none" onclick="cancelEvEdit()">Cancel Edit</button>
+          </div>
+          <div class="auth-error" id="evError" style="display:none"></div>
+        </div>
+
+        <!-- Bulk generator -->
+        <div class="compose-card">
+          <h3>Bulk Generate Regular Meetings</h3>
+          <p class="admin-hint">Choose your meeting pattern, then preview the dates before creating events.</p>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="bulkWeekday">Weekday</label>
+              <select id="bulkWeekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select>
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="bulkWeeks">Weeks of the month (e.g. 1,3)</label>
+              <input id="bulkWeeks" type="text" value="1" placeholder="1,3">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="bulkStart">Season Start</label>
+              <input type="month" id="bulkStart">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label for="bulkEnd">Season End</label>
+              <input type="month" id="bulkEnd">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label for="bulkTime">Time</label>
+              <input type="text" id="bulkTime" value="{{eventTime}}">
+            </div>
+            <div class="form-group" style="flex:2">
+              <label for="bulkTimeNote">Time Note</label>
+              <input type="text" id="bulkTimeNote" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bulkLocation">Location</label>
+            <input type="text" id="bulkLocation" value="{{address}}, {{locality}}">
+          </div>
+          <div class="form-actions">
+            <button class="btn-post" id="bulkPreviewBtn">Preview Dates</button>
+          </div>
+          <div id="bulkPreview" style="display:none">
+            <h4 style="margin:1rem 0 .5rem;font-size:.9rem;color:var(--text-med)">Uncheck any dates to skip:</h4>
+            <div id="bulkDateList" class="bulk-date-list"></div>
+            <div class="form-actions" style="margin-top:.75rem">
+              <button class="btn-post" id="bulkCreateBtn">Create All</button>
+              <button class="btn-cancel" id="bulkCancelBtn">Cancel</button>
+            </div>
+          </div>
+          <div class="auth-error" id="bulkError" style="display:none"></div>
+        </div>
+
+        <!-- Events list -->
+        <div id="evList">
+          <div class="loading-msg" id="evLoading">Loading events&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Rentals panel ─────────────────────────────────────────────── -->
+    <div class="admin-panel" id="panelRentals" style="display:none">
+      <div class="admin-panel-inner">
+
+        <div class="compose-card">
+          <h3>Rental Alert Recipients</h3>
+          <div id="rentAlertChips" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem" aria-live="polite"></div>
+          <div class="form-group">
+            <label for="rentAlertEmailInput">Email Address</label>
+            <input type="email" id="rentAlertEmailInput" maxlength="120" autocomplete="email" placeholder="name@example.com">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="rentAlertAddBtn">Add Recipient</button>
+            <button type="button" class="btn-post" id="saveRentAlertsBtn" disabled>Save Recipients</button>
+          </div>
+          <div class="auth-error" id="rentAlertError" role="alert" style="display:none"></div>
+          <div id="rentAlertSuccess" role="status" style="display:none;margin-top:.75rem;color:var(--text-med)"></div>
+        </div>
+
+        <div class="compose-card">
+          <h3>Rental Inquiries</h3>
+          <p class="admin-hint">Manage rental interest submissions from the public website. Update each inquiry status as it moves through your process.</p>
+          <div id="rentStats" style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.65rem"></div>
+        </div>
+
+        <div id="rentList">
+          <div class="loading-msg" id="rentLoading">Loading rental inquiries&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end #portalPage -->
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-functions-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-storage-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script>
+  (function() {
+    var auth    = firebase.auth();
+    var db      = firebase.firestore();
+    var fns     = firebase.functions();
+    var storage = firebase.storage();
+
+    var currentUser = null;
+    var currentTab  = 'announcements';
+    var annUnsubscribe = null;
+    var memberRequestsUnsubscribe = null;
+    var memberRequests = [];
+
+    // ── Auth guard ────────────────────────────────────────────────────────
+    auth.onAuthStateChanged(function(user) {
+      if (!user) {
+        if (memberRequestsUnsubscribe) memberRequestsUnsubscribe();
+        window.location.href = 'login.html';
+        return;
+      }
+      currentUser = user;
+
+      // Verify this user is an admin
+      db.doc('admins/' + user.uid).get().then(function(snap) {
+        if (!snap.exists) {
+          // Not an admin — redirect
+          window.location.href = 'members.html';
+          return;
+        }
+
+        document.getElementById('userDisplay').textContent = user.displayName || user.email;
+        document.getElementById('authChecking').style.display = 'none';
+        document.getElementById('portalNav').style.display   = 'flex';
+        document.getElementById('portalPage').style.display  = 'block';
+
+        loadAnnouncements();
+        loadAbout();
+        loadNews();
+        loadPhotos();
+        loadAdmins();
+        loadMemberRequests();
+        loadEvents();
+        loadRentals();
+        loadRentalAlerts();
+        loadCommunity();
+        loadHistory();
+      }).catch(function() {
+        window.location.href = 'members.html';
+      });
+    });
+
+    // ── Sign out ──────────────────────────────────────────────────────────
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      auth.signOut().then(function() { window.location.href = 'index.html'; });
+    });
+
+    // ── Tab switching ─────────────────────────────────────────────────────
+    window.showTab = function(tab) {
+      currentTab = tab;
+      document.getElementById('panelAbout').style.display          = (tab === 'about')         ? 'block' : 'none';
+      document.getElementById('panelAnnouncements').style.display = (tab === 'announcements') ? 'block' : 'none';
+      document.getElementById('panelNews').style.display           = (tab === 'news')          ? 'block' : 'none';
+      document.getElementById('panelPhotos').style.display         = (tab === 'photos')        ? 'block' : 'none';
+      document.getElementById('panelEvents').style.display        = (tab === 'events')        ? 'block' : 'none';
+      document.getElementById('panelRentals').style.display       = (tab === 'rentals')       ? 'block' : 'none';
+      document.getElementById('panelCommunity').style.display     = (tab === 'community')     ? 'block' : 'none';
+      document.getElementById('panelHistory').style.display       = (tab === 'history')       ? 'block' : 'none';
+      document.getElementById('panelAdmins').style.display        = (tab === 'admins')        ? 'block' : 'none';
+      document.getElementById('panelMemberRequests').style.display = (tab === 'memberRequests') ? 'block' : 'none';
+      document.getElementById('tabAbout').classList.toggle('active',          tab === 'about');
+      document.getElementById('tabAnnouncements').classList.toggle('active', tab === 'announcements');
+      document.getElementById('tabNews').classList.toggle('active',           tab === 'news');
+      document.getElementById('tabPhotos').classList.toggle('active',         tab === 'photos');
+      document.getElementById('tabEvents').classList.toggle('active',        tab === 'events');
+      document.getElementById('tabRentals').classList.toggle('active',       tab === 'rentals');
+      document.getElementById('tabCommunity').classList.toggle('active',     tab === 'community');
+      document.getElementById('tabHistory').classList.toggle('active',       tab === 'history');
+      document.getElementById('tabAdmins').classList.toggle('active',        tab === 'admins');
+      document.getElementById('tabMemberRequests').classList.toggle('active', tab === 'memberRequests');
+    };
+
+    function loadMemberRequests() {
+      if (memberRequestsUnsubscribe) memberRequestsUnsubscribe();
+      document.getElementById('memberRequestError').style.display = 'none';
+      memberRequestsUnsubscribe = db.collection('memberApprovals').orderBy('requestedAt', 'desc')
+        .onSnapshot(function(snapshot) {
+          memberRequests = [];
+          snapshot.forEach(function(doc) { memberRequests.push({ uid: doc.id, data: doc.data() }); });
+          var pending = memberRequests.filter(function(item) { return item.data.status === 'pending'; }).length;
+          document.getElementById('memberRequestCount').textContent = pending ? '(' + pending + ')' : '';
+          renderMemberRequests();
+        }, function() {
+          showErr(document.getElementById('memberRequestError'), 'Could not load member requests. Please refresh.');
+        });
+    }
+
+    function renderMemberRequests() {
+      var list = document.getElementById('memberRequestList');
+      var filter = document.getElementById('memberRequestFilter').value;
+      list.innerHTML = '';
+      var visible = memberRequests.filter(function(item) { return item.data.status === filter; });
+      if (!visible.length) {
+        var empty = document.createElement('p');
+        empty.className = 'loading-msg';
+        empty.textContent = 'No ' + filter + ' requests.';
+        list.appendChild(empty);
+      }
+      visible.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'admin-user-card member-request-card';
+        var info = document.createElement('div');
+        info.className = 'admin-user-info';
+        var name = document.createElement('strong');
+        name.textContent = item.data.displayName || 'Member';
+        var email = document.createElement('span');
+        email.className = 'admin-user-email';
+        email.textContent = item.data.email || '';
+        var requested = document.createElement('span');
+        requested.className = 'admin-user-since';
+        requested.textContent = item.data.requestedAt ? 'Requested ' + item.data.requestedAt.toDate().toLocaleDateString() : '';
+        info.appendChild(name);
+        info.appendChild(email);
+        info.appendChild(requested);
+        card.appendChild(info);
+        var actions = document.createElement('div');
+        actions.className = 'member-request-actions';
+        ['approved', 'rejected'].forEach(function(status) {
+          if (status === 'approved' && item.data.status !== 'pending') return;
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = status === 'approved' ? 'btn-sm btn-edit' : 'btn-sm btn-del';
+          button.textContent = status === 'approved' ? 'Approve' : (item.data.status === 'pending' ? 'Reject & Delete' : (item.data.status === 'deleting' ? 'Retry Deletion' : 'Delete Account'));
+          button.addEventListener('click', function() {
+            if (status === 'rejected' && !window.confirm('Permanently delete the account for ' + (item.data.displayName || item.data.email) + '? They will no longer be able to sign in. This cannot be undone.')) return;
+            actions.querySelectorAll('button').forEach(function(control) { control.disabled = true; });
+            document.getElementById('memberRequestError').style.display = 'none';
+            document.getElementById('memberRequestSuccess').textContent = '';
+            fns.httpsCallable('reviewMember')({ uid: item.uid, status: status })
+              .then(function() {
+                document.getElementById('memberRequestSuccess').textContent = status === 'rejected' ? 'Account deleted.' : 'Request approved.';
+              })
+              .catch(function(err) {
+                showErr(document.getElementById('memberRequestError'), err.message || 'Could not review request. Please try again.');
+                actions.querySelectorAll('button').forEach(function(control) { control.disabled = false; });
+              });
+          });
+          actions.appendChild(button);
+        });
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('memberRequestFilter').addEventListener('change', renderMemberRequests);
+    document.getElementById('refreshMemberRequests').addEventListener('click', loadMemberRequests);
+
+    // ── Character counter ─────────────────────────────────────────────────
+    document.getElementById('annBody').addEventListener('input', function() {
+      document.getElementById('annBodyCount').textContent = this.value.length;
+    });
+
+    // ── About section: load/save ──────────────────────────────────────────
+    function loadAbout() {
+      db.doc('siteContent/about').get().then(function(snap) {
+        var d = snap.exists ? (snap.data() || {}) : {};
+        var facts = Array.isArray(d.facts) ? d.facts : [];
+
+        document.getElementById('aboutTagInput').value   = d.tag || 'Who We Are';
+        document.getElementById('aboutTitleInput').value = d.title || 'A Brotherhood Rooted in Community';
+        document.getElementById('aboutImageUrl').value   = d.imageUrl || '';
+        document.getElementById('aboutImageStoragePath').value = d.imageStoragePath || '';
+        renderAboutImageState();
+        document.getElementById('aboutP1Input').value    = d.p1 || '';
+        document.getElementById('aboutP2Input').value    = d.p2 || '';
+        document.getElementById('aboutP3Input').value    = d.p3 || '';
+
+        document.getElementById('aboutFactVal1').value = facts[0] && facts[0].value ? facts[0].value : '';
+        document.getElementById('aboutFactLbl1').value = facts[0] && facts[0].label ? facts[0].label : '';
+        document.getElementById('aboutFactVal2').value = facts[1] && facts[1].value ? facts[1].value : '';
+        document.getElementById('aboutFactLbl2').value = facts[1] && facts[1].label ? facts[1].label : '';
+        document.getElementById('aboutFactVal3').value = facts[2] && facts[2].value ? facts[2].value : '';
+        document.getElementById('aboutFactLbl3').value = facts[2] && facts[2].label ? facts[2].label : '';
+        document.getElementById('aboutFactVal4').value = facts[3] && facts[3].value ? facts[3].value : '';
+        document.getElementById('aboutFactLbl4').value = facts[3] && facts[3].label ? facts[3].label : '';
+      }).catch(function(err) {
+        showErr(document.getElementById('aboutError'), 'Failed to load About section: ' + err.message);
+      });
+    }
+
+    document.getElementById('saveAboutBtn').addEventListener('click', function() {
+      var errEl = document.getElementById('aboutError');
+      var okEl  = document.getElementById('aboutSuccess');
+      var btn   = document.getElementById('saveAboutBtn');
+
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+
+      var tag              = document.getElementById('aboutTagInput').value.trim() || 'Who We Are';
+      var title            = document.getElementById('aboutTitleInput').value.trim();
+      var imageUrl         = document.getElementById('aboutImageUrl').value.trim();
+      var imageStoragePath = document.getElementById('aboutImageStoragePath').value.trim();
+      var p1               = document.getElementById('aboutP1Input').value.trim();
+      var p2               = document.getElementById('aboutP2Input').value.trim();
+      var p3               = document.getElementById('aboutP3Input').value.trim();
+
+      var facts = [
+        { value: document.getElementById('aboutFactVal1').value.trim(), label: document.getElementById('aboutFactLbl1').value.trim() },
+        { value: document.getElementById('aboutFactVal2').value.trim(), label: document.getElementById('aboutFactLbl2').value.trim() },
+        { value: document.getElementById('aboutFactVal3').value.trim(), label: document.getElementById('aboutFactLbl3').value.trim() },
+        { value: document.getElementById('aboutFactVal4').value.trim(), label: document.getElementById('aboutFactLbl4').value.trim() }
+      ];
+
+      if (!title || !p1 || !p2 || !p3) {
+        showErr(errEl, 'Title and all three paragraphs are required.');
+        return;
+      }
+
+      for (var i = 0; i < facts.length; i++) {
+        if (!facts[i].value || !facts[i].label) {
+          showErr(errEl, 'All four fact values and labels are required.');
+          return;
+        }
+      }
+
+      btn.disabled = true;
+
+      var payload = {
+        tag: tag,
+        title: title,
+        imageUrl: imageUrl || '',
+        imageStoragePath: imageStoragePath || '',
+        p1: p1,
+        p2: p2,
+        p3: p3,
+        facts: facts,
+      };
+
+      db.doc('siteContent/about').set(payload, { merge: true }).then(function() {
+        okEl.textContent = 'About section saved successfully.';
+        okEl.style.display = 'block';
+      }).catch(function(err) {
+        showErr(errEl, 'Save failed: ' + err.message);
+      }).finally(function() { btn.disabled = false; });
+    });
+
+    document.getElementById('aboutImageFile').addEventListener('change', function() {
+      var fileInput = this;
+      var file = fileInput.files && fileInput.files[0];
+      var errEl = document.getElementById('aboutError');
+      var okEl = document.getElementById('aboutSuccess');
+      var prog = document.getElementById('aboutUploadProgress');
+
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+
+      if (!file) return;
+      if (!/^image\//i.test(file.type)) {
+        showErr(errEl, 'Please choose a valid image file.');
+        fileInput.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showErr(errEl, 'Image must be 5 MB or smaller.');
+        fileInput.value = '';
+        return;
+      }
+
+      prog.style.display = 'block';
+
+      var oldPath = document.getElementById('aboutImageStoragePath').value;
+      var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      var ref = storage.ref('about/' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '.' + ext);
+
+      ref.put(file).then(function(snap) {
+        return snap.ref.getDownloadURL().then(function(url) {
+          document.getElementById('aboutImageUrl').value = url;
+          document.getElementById('aboutImageStoragePath').value = snap.ref.fullPath;
+          renderAboutImageState();
+          if (oldPath && oldPath !== snap.ref.fullPath) {
+            storage.ref(oldPath).delete().catch(function(){});
+          }
+          okEl.textContent = 'About image uploaded. Save About Section to publish it.';
+          okEl.style.display = 'block';
+        });
+      }).catch(function(err) {
+        showErr(errEl, 'Image upload failed: ' + err.message);
+      }).finally(function() {
+        prog.style.display = 'none';
+        fileInput.value = '';
+      });
+    });
+
+    function renderAboutImageState() {
+      var wrap = document.getElementById('aboutImageCurrentWrap');
+      var img = document.getElementById('aboutImageCurrent');
+      var url = document.getElementById('aboutImageUrl').value;
+      if (url) {
+        img.src = url;
+        wrap.style.display = 'block';
+      } else {
+        img.removeAttribute('src');
+        wrap.style.display = 'none';
+      }
+    }
+
+    window.removeAboutImage = function() {
+      document.getElementById('aboutImageUrl').value = '';
+      document.getElementById('aboutImageStoragePath').value = '';
+      renderAboutImageState();
+      var okEl = document.getElementById('aboutSuccess');
+      okEl.textContent = 'Image removed. Save About Section to publish this change.';
+      okEl.style.display = 'block';
+      document.getElementById('aboutError').style.display = 'none';
+    };
+
+    document.getElementById('importAboutBtn').addEventListener('click', function() {
+      document.getElementById('aboutTagInput').value   = 'Who We Are';
+      document.getElementById('aboutTitleInput').value = 'A Brotherhood Rooted in Community';
+      document.getElementById('aboutImageUrl').value   = 'assets/placeholder.svg';
+      document.getElementById('aboutImageStoragePath').value = '';
+      renderAboutImageState();
+      document.getElementById('aboutP1Input').value    = '{{name}} #{{number}} is a lodge of Free and Accepted Masons, chartered under {{grandLodge}}. We are a fraternity of men dedicated to personal growth, moral living, and service to our community.';
+      document.getElementById('aboutP2Input').value    = 'Our lodge meets at our meeting place in {{locality}} \u2014 a place where brothers gather to strengthen bonds of friendship, practice the ancient teachings of Freemasonry, and give back to the local community and the surrounding area.';
+      document.getElementById('aboutP3Input').value    = 'Whether you are a longtime brother, a curious visitor, or someone interested in becoming a Mason, you are welcome here.';
+      document.getElementById('aboutFactVal1').value = '{{locality}}';
+      document.getElementById('aboutFactLbl1').value = 'Home';
+      document.getElementById('aboutFactVal2').value = 'Lodge #{{number}}';
+      document.getElementById('aboutFactLbl2').value = 'Charter Number';
+      document.getElementById('aboutFactVal3').value = 'Affiliation';
+      document.getElementById('aboutFactLbl3').value = '{{grandLodge}}';
+      document.getElementById('aboutFactVal4').value = 'F. & A.M.';
+      document.getElementById('aboutFactLbl4').value = 'Free & Accepted Masons';
+      var okEl = document.getElementById('aboutSuccess');
+      okEl.textContent = 'Current page content imported \u2014 review and click Save About Section to publish.';
+      okEl.style.display = 'block';
+      document.getElementById('aboutError').style.display = 'none';
+    });
+
+    // ── Announcements: load ───────────────────────────────────────────────
+    function loadAnnouncements() {
+      if (annUnsubscribe) annUnsubscribe();
+      annUnsubscribe = db.collection('announcements')
+        .orderBy('createdAt', 'desc')
+        .onSnapshot(function(snap) {
+          document.getElementById('annLoading').style.display = 'none';
+          var list = document.getElementById('annList');
+          // Remove all old cards but keep the loading div
+          var cards = list.querySelectorAll('.ann-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts';
+            empty.id = 'annEmpty';
+            empty.textContent = 'No announcements yet. Create one above.';
+            list.appendChild(empty);
+            return;
+          }
+
+          var emptyMsg = document.getElementById('annEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          snap.forEach(function(doc) {
+            var d = doc.data();
+            var card = buildAnnCard(doc.id, d);
+            list.appendChild(card);
+          });
+        }, function(err) {
+          console.error('Announcements load error:', err);
+        });
+    }
+
+    function buildAnnCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'ann-admin-card' + (d.active ? '' : ' inactive');
+      card.id = 'ann-' + id;
+
+      var catClass = 'ann-badge ann-badge-' + (d.category || 'notice');
+      var when = d.createdAt ? d.createdAt.toDate().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : '';
+      var status = d.active ? '<span class="ann-status active">Visible</span>' : '<span class="ann-status hidden">Hidden</span>';
+      var pinned = d.pinned ? '<span class="ann-pinned">&#9733; Pinned</span>' : '';
+
+      card.innerHTML =
+        '<div class="ann-card-header">' +
+          '<span class="' + catClass + '">' + esc(d.category || 'notice') + '</span>' +
+          status + pinned +
+          '<span class="ann-date">' + when + '</span>' +
+        '</div>' +
+        '<h4 class="ann-card-title">' + esc(d.title) + '</h4>' +
+        '<p class="ann-card-body">' + esc(d.body) + '</p>' +
+        '<div class="ann-card-actions">' +
+          '<button class="btn-sm btn-edit" data-id="' + id + '">Edit</button>' +
+          '<button class="btn-sm btn-toggle" data-id="' + id + '" data-active="' + (d.active ? '1' : '0') + '">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+          '<button class="btn-sm btn-del" data-id="' + id + '">Delete</button>' +
+        '</div>';
+
+      card.querySelector('.btn-edit').addEventListener('click', function() { startEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() { toggleActive(id, !d.active); });
+      card.querySelector('.btn-del').addEventListener('click', function() { deleteAnn(id); });
+
+      return card;
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;');
+    }
+
+    // ── Announcements: create / update ────────────────────────────────────
+    document.getElementById('submitAnn').addEventListener('click', function() {
+      var title    = document.getElementById('annTitle').value.trim();
+      var body     = document.getElementById('annBody').value.trim();
+      var category = document.getElementById('annCategory').value;
+      var active   = document.getElementById('annActive').checked;
+      var pinned   = document.getElementById('annPinned').checked;
+      var editingId = document.getElementById('editingId').value;
+      var errEl    = document.getElementById('annError');
+
+      errEl.style.display = 'none';
+
+      if (!title) { showErr(errEl, 'Title is required.'); return; }
+      if (!body)  { showErr(errEl, 'Body text is required.'); return; }
+
+      var btn = document.getElementById('submitAnn');
+      btn.disabled = true;
+
+      var payload = {
+        title:     title,
+        body:      body,
+        category:  category,
+        active:    active,
+        pinned:    pinned,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      };
+
+      var promise;
+      if (editingId) {
+        promise = db.doc('announcements/' + editingId).update(payload);
+      } else {
+        payload.createdAt     = firebase.firestore.FieldValue.serverTimestamp();
+        payload.createdBy     = currentUser.uid;
+        payload.createdByName = currentUser.displayName || currentUser.email;
+        promise = db.collection('announcements').add(payload);
+      }
+
+      promise.then(function() {
+        cancelEdit();
+        btn.disabled = false;
+      }).catch(function(err) {
+        btn.disabled = false;
+        showErr(errEl, 'Save failed: ' + err.message);
+      });
+    });
+
+    function startEdit(id, d) {
+      document.getElementById('editingId').value = id;
+      document.getElementById('annTitle').value  = d.title || '';
+      document.getElementById('annBody').value   = d.body  || '';
+      document.getElementById('annBodyCount').textContent = (d.body || '').length;
+      document.getElementById('annCategory').value = d.category || 'notice';
+      document.getElementById('annActive').checked = !!d.active;
+      document.getElementById('annPinned').checked = !!d.pinned;
+      document.getElementById('formTitle').textContent = 'Edit Announcement';
+      document.getElementById('submitAnn').textContent = 'Save Changes';
+      document.getElementById('cancelEdit').style.display = 'inline-block';
+      document.getElementById('annTitle').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelEdit = function() {
+      document.getElementById('editingId').value = '';
+      document.getElementById('annTitle').value  = '';
+      document.getElementById('annBody').value   = '';
+      document.getElementById('annBodyCount').textContent = '0';
+      document.getElementById('annCategory').value = 'notice';
+      document.getElementById('annActive').checked = true;
+      document.getElementById('annPinned').checked = false;
+      document.getElementById('formTitle').textContent = 'New Announcement';
+      document.getElementById('submitAnn').textContent = 'Post Announcement';
+      document.getElementById('cancelEdit').style.display = 'none';
+      document.getElementById('annError').style.display   = 'none';
+    };
+
+    function toggleActive(id, makeActive) {
+      db.doc('announcements/' + id).update({
+        active:    makeActive,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) { alert('Update failed: ' + err.message); });
+    }
+
+    function deleteAnn(id) {
+      if (!confirm('Delete this announcement? This cannot be undone.')) return;
+      db.doc('announcements/' + id).delete()
+        .catch(function(err) { alert('Delete failed: ' + err.message); });
+    }
+
+    // ── Admin users: load ─────────────────────────────────────────────────
+    function loadAdmins() {
+      db.collection('admins').orderBy('addedAt', 'asc')
+        .onSnapshot(function(snap) {
+          document.getElementById('adminLoading').style.display = 'none';
+          var list = document.getElementById('adminList');
+          var cards = list.querySelectorAll('.admin-user-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+
+          snap.forEach(function(doc) {
+            var card = buildAdminCard(doc.id, doc.data());
+            list.appendChild(card);
+          });
+        });
+    }
+
+    function buildAdminCard(uid, d) {
+      var card = document.createElement('div');
+      card.className = 'admin-user-card';
+      var when = d.addedAt ? d.addedAt.toDate().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : '';
+      var isSelf = (uid === currentUser.uid);
+      var removeBtn = isSelf ? '' : '<button class="btn-sm btn-del" data-uid="' + esc(uid) + '">Remove</button>';
+
+      card.innerHTML =
+        '<div class="admin-user-info">' +
+          '<strong>' + esc(d.displayName || '(unnamed)') + '</strong>' +
+          '<span class="admin-user-email">' + esc(d.email || uid) + '</span>' +
+          '<span class="admin-user-uid">UID: ' + esc(uid) + '</span>' +
+          '<span class="admin-user-since">Admin since ' + when + (d.addedBy === 'bootstrap' ? ' (founder)' : '') + '</span>' +
+        '</div>' +
+        '<div class="ann-card-actions">' + removeBtn + '</div>';
+
+      if (!isSelf) {
+        card.querySelector('.btn-del').addEventListener('click', function() {
+          removeAdminUser(uid, d.displayName || d.email || uid);
+        });
+      }
+      return card;
+    }
+
+    // ── Admin users: add ──────────────────────────────────────────────────
+    document.getElementById('addAdminBtn').addEventListener('click', function() {
+      var uid   = document.getElementById('newAdminUid').value.trim();
+      var errEl = document.getElementById('adminError');
+      var sucEl = document.getElementById('adminSuccess');
+      errEl.style.display = 'none';
+      sucEl.style.display = 'none';
+
+      if (!uid) { showErr(errEl, 'Please enter a UID.'); return; }
+
+      var btn = document.getElementById('addAdminBtn');
+      btn.disabled = true;
+
+      fns.httpsCallable('addAdmin')({ uid: uid }).then(function(res) {
+        btn.disabled = false;
+        document.getElementById('newAdminUid').value = '';
+        sucEl.textContent = 'Admin added: ' + (res.data.displayName || res.data.email || uid);
+        sucEl.style.display = 'block';
+      }).catch(function(err) {
+        btn.disabled = false;
+        showErr(errEl, err.message);
+      });
+    });
+
+    function removeAdminUser(uid, name) {
+      if (!confirm('Remove admin access for ' + name + '?')) return;
+      fns.httpsCallable('removeAdmin')({ uid: uid }).catch(function(err) {
+        alert('Remove failed: ' + err.message);
+      });
+    }
+
+    // ── News: load ────────────────────────────────────────────────────────
+    var newsUnsubscribe = null;
+
+    function loadNews() {
+      if (newsUnsubscribe) newsUnsubscribe();
+      newsUnsubscribe = db.collection('news')
+        .orderBy('date', 'desc')
+        .onSnapshot(function(snap) {
+          document.getElementById('newsLoading').style.display = 'none';
+          var list = document.getElementById('newsList');
+          var cards = list.querySelectorAll('.news-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+          var emptyMsg = document.getElementById('newsEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts'; empty.id = 'newsEmpty';
+            empty.textContent = 'No news posts yet. Add one above.';
+            list.appendChild(empty);
+            var seedBtn = document.createElement('button');
+            seedBtn.className = 'btn-sm btn-edit';
+            seedBtn.style.marginTop = '.6rem';
+            seedBtn.textContent = 'Import existing website articles';
+            seedBtn.addEventListener('click', seedDefaultNews);
+            list.appendChild(seedBtn);
+            return;
+          }
+
+          snap.forEach(function(doc) {
+            list.appendChild(buildNewsCard(doc.id, doc.data()));
+          });
+        }, function(err) { console.error('News load error:', err); });
+    }
+
+    function buildNewsCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'news-admin-card' + (d.active ? '' : ' inactive');
+      card.id = 'nc-' + id;
+
+      var dateStr = d.date ? d.date.toDate().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '';
+      var status  = d.active ? '<span class="ann-status active">Visible</span>' : '<span class="ann-status hidden">Hidden</span>';
+      var tagHtml = d.tag ? '<span class="ev-type-badge" style="background:var(--gold-pale);color:var(--navy)">' + esc(d.tag) + '</span>' : '';
+
+      card.innerHTML =
+        '<div class="ann-card-header">' +
+          tagHtml + status +
+          '<span class="ann-date">' + esc(dateStr) + '</span>' +
+        '</div>' +
+        '<h4 class="ann-card-title">' + esc(d.title) + '</h4>' +
+        (d.imageUrl ? '<p class="news-admin-img-url">' + esc(d.imageUrl) + '</p>' : '') +
+        '<p class="ann-card-body">' + esc((d.body || '').substring(0, 120)) + ((d.body || '').length > 120 ? '\u2026' : '') + '</p>' +
+        '<div class="ann-card-actions">' +
+          '<button class="btn-sm btn-edit">Edit</button>' +
+          '<button class="btn-sm btn-toggle">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+          '<button class="btn-sm btn-del">Delete</button>' +
+        '</div>';
+
+      card.querySelector('.btn-edit').addEventListener('click', function() { startNewsEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() { toggleNewsActive(id, !d.active); });
+      card.querySelector('.btn-del').addEventListener('click', function() { deleteNews(id); });
+      return card;
+    }
+
+    // ── News: character counter ───────────────────────────────────────────
+    document.getElementById('newsBody').addEventListener('input', function() {
+      document.getElementById('newsBodyCount').textContent = this.value.length;
+    });
+
+    // ── News: multiple images with featured selection ─────────────────────
+    var newsMedia = [];
+    var newsRemovedStoragePaths = [];
+    var newsDragIndex = -1;
+
+    function normalizeNewsImages(d) {
+      var items = [];
+      if (Array.isArray(d.images) && d.images.length) {
+        d.images.forEach(function(img) {
+          if (img && img.url) {
+            items.push({
+              url: String(img.url),
+              alt: String(img.alt || ''),
+              storagePath: String(img.storagePath || ''),
+              featured: !!img.featured
+            });
+          }
+        });
+      } else if (d.imageUrl) {
+        items.push({
+          url: String(d.imageUrl),
+          alt: String(d.imageAlt || ''),
+          storagePath: String(d.imageStoragePath || ''),
+          featured: true
+        });
+      }
+
+      if (items.length && !items.some(function(img) { return img.featured; })) {
+        var idx = (typeof d.featuredImageIndex === 'number' && d.featuredImageIndex >= 0 && d.featuredImageIndex < items.length)
+          ? d.featuredImageIndex
+          : 0;
+        items[idx].featured = true;
+      }
+      return items;
+    }
+
+    function renderNewsMediaList() {
+      var wrap = document.getElementById('newsImageCurrentWrap');
+      var list = document.getElementById('newsImagesList');
+      if (!list || !wrap) return;
+      list.innerHTML = '';
+
+      if (!newsMedia.length) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      newsMedia.forEach(function(item, index) {
+        var row = document.createElement('div');
+        row.className = 'news-media-row';
+        row.setAttribute('draggable', 'true');
+        row.setAttribute('data-index', String(index));
+        row.innerHTML =
+          '<div class="news-media-drag" title="Drag to reorder" aria-hidden="true">\u2630</div>' +
+          '<img class="news-media-thumb" src="' + esc(item.url) + '" alt="' + esc(item.alt || 'News image') + '">' +
+          '<div class="news-media-meta">' +
+            '<div class="news-media-actions">' +
+              '<button type="button" class="btn-sm btn-edit" data-action="up"' + (index === 0 ? ' disabled' : '') + '>Move Up</button>' +
+              '<button type="button" class="btn-sm btn-edit" data-action="down"' + (index === newsMedia.length - 1 ? ' disabled' : '') + '>Move Down</button>' +
+              (item.featured
+                ? '<span class="news-featured-pill">Featured</span>'
+                : '<button type="button" class="btn-sm btn-edit" data-action="feature">Set Featured</button>') +
+              '<button type="button" class="btn-sm btn-del" data-action="remove">Remove</button>' +
+            '</div>' +
+            '<label class="news-media-alt-label">Alt Text</label>' +
+            '<input type="text" class="news-media-alt" maxlength="150" value="' + esc(item.alt || '') + '" placeholder="Brief description for accessibility">' +
+          '</div>';
+
+        row.addEventListener('dragstart', function(e) {
+          newsDragIndex = index;
+          row.classList.add('is-dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(index));
+          }
+        });
+
+        row.addEventListener('dragend', function() {
+          newsDragIndex = -1;
+          var rows = list.querySelectorAll('.news-media-row');
+          for (var r = 0; r < rows.length; r++) rows[r].classList.remove('is-dragging', 'is-drop-target');
+        });
+
+        row.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          if (newsDragIndex < 0 || newsDragIndex === index) return;
+          row.classList.add('is-drop-target');
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        });
+
+        row.addEventListener('dragleave', function() {
+          row.classList.remove('is-drop-target');
+        });
+
+        row.addEventListener('drop', function(e) {
+          e.preventDefault();
+          row.classList.remove('is-drop-target');
+          if (newsDragIndex < 0 || newsDragIndex === index) return;
+          moveNewsImage(newsDragIndex, index);
+        });
+
+        row.querySelector('.news-media-alt').addEventListener('input', function() {
+          newsMedia[index].alt = this.value.trim();
+        });
+
+        var featureBtn = row.querySelector('[data-action="feature"]');
+        if (featureBtn) {
+          featureBtn.addEventListener('click', function() {
+            for (var i = 0; i < newsMedia.length; i++) newsMedia[i].featured = false;
+            newsMedia[index].featured = true;
+            renderNewsMediaList();
+          });
+        }
+
+        var upBtn = row.querySelector('[data-action="up"]');
+        if (upBtn) {
+          upBtn.addEventListener('click', function() {
+            moveNewsImage(index, index - 1);
+          });
+        }
+
+        var downBtn = row.querySelector('[data-action="down"]');
+        if (downBtn) {
+          downBtn.addEventListener('click', function() {
+            moveNewsImage(index, index + 1);
+          });
+        }
+
+        row.querySelector('[data-action="remove"]').addEventListener('click', function() {
+          var removed = newsMedia.splice(index, 1)[0];
+          if (removed && removed.storagePath) newsRemovedStoragePaths.push(removed.storagePath);
+          if (newsMedia.length && !newsMedia.some(function(img) { return img.featured; })) {
+            newsMedia[0].featured = true;
+          }
+          renderNewsMediaList();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function moveNewsImage(fromIndex, toIndex) {
+      if (fromIndex < 0 || toIndex < 0 || fromIndex >= newsMedia.length || toIndex >= newsMedia.length) return;
+      var moved = newsMedia.splice(fromIndex, 1)[0];
+      newsMedia.splice(toIndex, 0, moved);
+      renderNewsMediaList();
+    }
+
+    document.getElementById('newsImageFiles').addEventListener('change', function() {
+      var files = Array.prototype.slice.call(this.files || []);
+      var errEl = document.getElementById('newsError');
+      var prog = document.getElementById('newsUploadProgress');
+
+      errEl.style.display = 'none';
+
+      if (!files.length) return;
+      if (files.length > 10) {
+        showErr(errEl, 'Please upload up to 10 images at a time.');
+        this.value = '';
+        return;
+      }
+
+      for (var i = 0; i < files.length; i++) {
+        if (!/^image\//i.test(files[i].type)) {
+          showErr(errEl, 'Only image files are allowed.');
+          this.value = '';
+          return;
+        }
+        if (files[i].size > 5 * 1024 * 1024) {
+          showErr(errEl, 'Each image must be 5 MB or smaller.');
+          this.value = '';
+          return;
+        }
+      }
+
+      prog.style.display = 'block';
+      var chain = Promise.resolve();
+
+      files.forEach(function(file, idx) {
+        chain = chain.then(function() {
+          prog.textContent = 'Uploading image ' + (idx + 1) + ' of ' + files.length + '\u2026';
+          var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+          var ref = storage.ref('news/' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '.' + ext);
+          return ref.put(file).then(function(snap) {
+            return snap.ref.getDownloadURL().then(function(url) {
+              newsMedia.push({
+                url: url,
+                alt: '',
+                storagePath: snap.ref.fullPath,
+                featured: newsMedia.length === 0
+              });
+            });
+          });
+        });
+      });
+
+      chain.then(function() {
+        renderNewsMediaList();
+      }).catch(function(err) {
+        showErr(errEl, 'Upload failed: ' + err.message);
+      }).finally(function() {
+        prog.style.display = 'none';
+        prog.textContent = 'Uploading image\u2026';
+        document.getElementById('newsImageFiles').value = '';
+      });
+    });
+
+    // ── News: create / update ─────────────────────────────────────────────
+    document.getElementById('submitNews').addEventListener('click', function() {
+      var title = document.getElementById('newsTitle').value.trim();
+      var tag = document.getElementById('newsTag').value;
+      var dateStr = document.getElementById('newsDate').value;
+      var body = document.getElementById('newsBody').value.trim();
+      var active = document.getElementById('newsActive').checked;
+      var editingId = document.getElementById('editingNewsId').value;
+      var errEl = document.getElementById('newsError');
+      var btn = document.getElementById('submitNews');
+      var prog = document.getElementById('newsUploadProgress');
+
+      errEl.style.display = 'none';
+
+      if (!title) { showErr(errEl, 'Title is required.'); return; }
+      if (!dateStr) { showErr(errEl, 'Date is required.'); return; }
+      if (!body) { showErr(errEl, 'Body is required.'); return; }
+
+      var dt = new Date(dateStr + 'T00:00:00');
+      if (isNaN(dt.getTime())) { showErr(errEl, 'Date is invalid.'); return; }
+
+      var featuredIndex = -1;
+      for (var i = 0; i < newsMedia.length; i++) {
+        if (newsMedia[i] && newsMedia[i].featured) {
+          featuredIndex = i;
+          break;
+        }
+      }
+      if (newsMedia.length && featuredIndex === -1) {
+        newsMedia[0].featured = true;
+        featuredIndex = 0;
+      }
+
+      var images = newsMedia.map(function(item) {
+        return {
+          url: item.url || '',
+          alt: item.alt || '',
+          storagePath: item.storagePath || ''
+        };
+      });
+      var featured = (featuredIndex >= 0 && newsMedia[featuredIndex]) ? newsMedia[featuredIndex] : null;
+
+      btn.disabled = true;
+      var payload = {
+        title: title,
+        tag: tag,
+        date: firebase.firestore.Timestamp.fromDate(dt),
+        body: body,
+        images: images,
+        featuredImageIndex: featuredIndex,
+        featuredImageUrl: featured ? (featured.url || '') : '',
+        featuredImageAlt: featured ? (featured.alt || '') : '',
+        featuredImageStoragePath: featured ? (featured.storagePath || '') : '',
+        active: active,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      };
+
+      var promise;
+      if (editingId) {
+        promise = db.doc('news/' + editingId).update(payload);
+      } else {
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        payload.createdBy = currentUser.uid;
+        promise = db.collection('news').add(payload);
+      }
+
+      promise.then(function() {
+        var cleanup = newsRemovedStoragePaths.slice();
+        cancelNewsEdit();
+        cleanup.forEach(function(path) {
+          if (path) storage.ref(path).delete().catch(function(){});
+        });
+        btn.disabled = false;
+        prog.style.display = 'none';
+      }).catch(function(err) {
+        btn.disabled = false;
+        prog.style.display = 'none';
+        showErr(errEl, 'Save failed: ' + err.message);
+      });
+    });
+
+    function startNewsEdit(id, d) {
+      document.getElementById('editingNewsId').value = id;
+      var nd = d.date ? d.date.toDate() : new Date();
+      document.getElementById('newsDate').value     = nd.getFullYear() + '-' + padZ(nd.getMonth() + 1) + '-' + padZ(nd.getDate());
+      document.getElementById('newsTitle').value    = d.title    || '';
+      document.getElementById('newsTag').value      = d.tag      || 'Degrees';
+      document.getElementById('newsBody').value     = d.body     || '';
+      document.getElementById('newsBodyCount').textContent = (d.body || '').length;
+      document.getElementById('newsActive').checked = !!d.active;
+      newsMedia = normalizeNewsImages(d);
+      newsRemovedStoragePaths = [];
+      renderNewsMediaList();
+      document.getElementById('newsImageFiles').value = '';
+      document.getElementById('newsFormTitle').textContent    = 'Edit News Post';
+      document.getElementById('submitNews').textContent       = 'Save Changes';
+      document.getElementById('cancelNewsEditBtn').style.display = 'inline-block';
+      document.getElementById('newsTitle').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelNewsEdit = function() {
+      document.getElementById('editingNewsId').value = '';
+      document.getElementById('newsTitle').value     = '';
+      document.getElementById('newsTag').value       = 'Degrees';
+      document.getElementById('newsDate').value      = '';
+      document.getElementById('newsBody').value      = '';
+      document.getElementById('newsBodyCount').textContent = '0';
+      document.getElementById('newsActive').checked  = true;
+      document.getElementById('newsImageFiles').value = '';
+      newsMedia = [];
+      newsRemovedStoragePaths = [];
+      document.getElementById('newsImageCurrentWrap').style.display = 'none';
+      document.getElementById('newsImagesList').innerHTML = '';
+      document.getElementById('newsUploadProgress').style.display = 'none';
+      document.getElementById('newsFormTitle').textContent    = 'Add News Post';
+      document.getElementById('submitNews').textContent       = 'Add Post';
+      document.getElementById('cancelNewsEditBtn').style.display = 'none';
+      document.getElementById('newsError').style.display      = 'none';
+    };
+
+    function toggleNewsActive(id, makeActive) {
+      db.doc('news/' + id).update({
+        active: makeActive,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) { alert('Update failed: ' + err.message); });
+    }
+
+    function deleteNews(id) {
+      if (!confirm('Delete this news post? This cannot be undone.')) return;
+      db.doc('news/' + id).get().then(function(snap) {
+        var d = snap.exists ? (snap.data() || {}) : {};
+        var paths = [];
+        if (Array.isArray(d.images)) {
+          d.images.forEach(function(img) {
+            if (img && img.storagePath) paths.push(img.storagePath);
+          });
+        } else if (d.imageStoragePath) {
+          paths.push(d.imageStoragePath);
+        }
+        return db.doc('news/' + id).delete().then(function() {
+          paths.forEach(function(path) {
+            storage.ref(path).delete().catch(function(){});
+          });
+        });
+      }).catch(function(err) { alert('Delete failed: ' + err.message); });
+    }
+
+    function seedDefaultNews() {
+      if (!confirm('Import the 3 example articles into Firestore so they can be edited? This cannot be undone.')) return;
+      var now = firebase.firestore.FieldValue.serverTimestamp();
+      var articles = [
+        {
+          title: 'Example: Lodge News',
+          tag: 'Degrees',
+          date: new Date(),
+          body: 'Replace this example with news approved for publication by your lodge.',
+          images: [{
+            url: 'assets/placeholder.svg',
+            alt: 'Example lodge news',
+            featured: true
+          }]
+        },
+        {
+          title: 'Example: Our Meeting Place',
+          tag: 'Facilities',
+          date: new Date(),
+          body: 'Replace this example with information about your meeting place.',
+          images: [{
+            url: 'assets/placeholder.svg',
+            alt: 'Example meeting place',
+            featured: true
+          }]
+        },
+        {
+          title: 'Example: Facility Rentals',
+          tag: 'Facilities',
+          date: new Date(),
+          body: 'Replace this example with your rental policy and available facilities.',
+          images: [{
+            url: 'assets/placeholder.svg',
+            alt: 'Kitchen available to rent',
+            featured: true
+          }]
+        }
+      ];
+      var promises = articles.map(function(a) {
+        var featured = a.images[0];
+        return db.collection('news').add({
+          title: a.title, tag: a.tag,
+          date: firebase.firestore.Timestamp.fromDate(a.date),
+          body: a.body,
+          images: a.images,
+          featuredImageIndex: 0,
+          imageUrl: featured.url,
+          imageAlt: featured.alt,
+          active: true,
+          createdAt: now, createdBy: currentUser.uid,
+          updatedAt: now, updatedBy: currentUser.uid
+        });
+      });
+      Promise.all(promises)
+        .then(function() { alert('3 example articles imported. You can now edit them from the News tab.'); })
+        .catch(function(err) { alert('Import failed: ' + err.message); });
+    }
+
+    function showErr(el, msg) {
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    // ── Rentals: load & manage inquiries ────────────────────────────────
+    var rentUnsubscribe = null;
+    var RENT_STATUS = ['new', 'contacted', 'quoted', 'booked', 'closed'];
+
+    function loadRentals() {
+      if (rentUnsubscribe) rentUnsubscribe();
+      rentUnsubscribe = db.collection('rentalInquiries')
+        .orderBy('createdAt', 'desc')
+        .onSnapshot(function(snap) {
+          var loading = document.getElementById('rentLoading');
+          if (loading) loading.style.display = 'none';
+
+          var list = document.getElementById('rentList');
+          var cards = list.querySelectorAll('.rent-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+
+          var emptyMsg = document.getElementById('rentEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          var stats = { total: 0, new: 0, contacted: 0, quoted: 0, booked: 0, closed: 0 };
+          stats.total = snap.size;
+
+          if (snap.empty) {
+            renderRentStats(stats);
+            var empty = document.createElement('p');
+            empty.className = 'no-posts';
+            empty.id = 'rentEmpty';
+            empty.textContent = 'No rental inquiries yet.';
+            list.appendChild(empty);
+            return;
+          }
+
+          snap.forEach(function(doc) {
+            var d = doc.data() || {};
+            var status = String(d.status || 'new').toLowerCase();
+            if (stats[status] === undefined) status = 'new';
+            stats[status]++;
+            list.appendChild(buildRentCard(doc.id, d));
+          });
+
+          renderRentStats(stats);
+        }, function(err) {
+          console.error('Rental inquiries load error:', err);
+        });
+    }
+
+    function renderRentStats(stats) {
+      var wrap = document.getElementById('rentStats');
+      if (!wrap) return;
+      function badge(label, value, bg, color) {
+        return '<span style="display:inline-block;padding:.22rem .6rem;border-radius:999px;background:' + bg + ';color:' + color + ';font-size:.76rem;font-weight:700;letter-spacing:.03em">' + label + ': ' + value + '</span>';
+      }
+      wrap.innerHTML =
+        badge('Total', stats.total || 0, '#f1f2f6', '#34495e') +
+        badge('New', stats.new || 0, '#fdeaea', '#9f2736') +
+        badge('Contacted', stats.contacted || 0, '#e8f1fb', '#1f5e99') +
+        badge('Quoted', stats.quoted || 0, '#f3eafb', '#6a2fa0') +
+        badge('Booked', stats.booked || 0, '#e7f6eb', '#196b36') +
+        badge('Closed', stats.closed || 0, '#eeeeee', '#555');
+    }
+
+    function buildRentCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'ann-admin-card rent-admin-card';
+      card.id = 'rent-' + id;
+
+      var status = String(d.status || 'new').toLowerCase();
+      if (RENT_STATUS.indexOf(status) === -1) status = 'new';
+
+      var created = d.createdAt && d.createdAt.toDate
+        ? d.createdAt.toDate().toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' })
+        : '';
+
+      var needs = Array.isArray(d.rentalNeeds) ? d.rentalNeeds : [];
+      var needsHtml = needs.length
+        ? '<p class="ann-card-body" style="margin-top:.35rem"><strong>Spaces:</strong> ' + esc(needs.join(', ')) + '</p>'
+        : '';
+
+      var timeHtml = '';
+      if (d.startTime || d.endTime) {
+        timeHtml = (d.startTime || '?') + ' - ' + (d.endTime || '?');
+      }
+
+      var detailRows =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.35rem .65rem;margin:.35rem 0 .45rem">' +
+          '<div><strong>Name:</strong> ' + esc(d.name || '') + '</div>' +
+          '<div><strong>Phone:</strong> ' + esc(d.phone || '') + '</div>' +
+          '<div><strong>Email:</strong> ' + (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '') + '</div>' +
+          '<div><strong>Party Size:</strong> ' + esc(d.partySize || '') + '</div>' +
+          '<div><strong>Preferred Date:</strong> ' + esc(d.preferredDate || '') + '</div>' +
+          '<div><strong>Time:</strong> ' + esc(timeHtml || 'Not specified') + '</div>' +
+          '<div><strong>Type:</strong> ' + esc(d.eventType || 'Not specified') + '</div>' +
+        '</div>';
+
+      var notes = d.additionalDetails
+        ? '<p class="ann-card-body" style="margin-top:.35rem"><strong>Details:</strong> ' + esc(d.additionalDetails) + '</p>'
+        : '';
+
+      var adminNotes = d.adminNotes ? String(d.adminNotes) : '';
+
+      card.innerHTML =
+        '<div class="ann-card-header">' +
+          '<span class="ann-badge ann-badge-notice">Rental Inquiry</span>' +
+          '<span class="ann-date">' + esc(created) + '</span>' +
+        '</div>' +
+        '<h4 class="ann-card-title">' + esc(d.name || 'Inquiry') + '</h4>' +
+        detailRows +
+        needsHtml +
+        notes +
+        '<div style="margin-top:.7rem">' +
+          '<label style="display:block;font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--text-med);margin-bottom:.28rem">Admin Notes</label>' +
+          '<textarea class="rent-admin-notes" maxlength="2000" rows="3" style="width:100%;border:1px solid #d4c9b0;border-radius:8px;padding:.55rem .65rem;font-family:\'Lato\',sans-serif;font-size:.86rem;background:#fffdf9;color:var(--text-dark);resize:vertical" placeholder="Internal notes for follow-up, pricing, and decisions...">' + esc(adminNotes) + '</textarea>' +
+          '<div style="margin-top:.42rem;display:flex;align-items:center;gap:.55rem">' +
+            '<button class="btn-sm btn-edit rent-save-notes">Save Notes</button>' +
+            '<span class="rent-notes-status" style="font-size:.76rem;color:var(--text-light)"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ann-card-actions" style="margin-top:.8rem">' +
+          '<label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;color:var(--text-med)">Status' +
+            '<select class="rent-status" style="padding:.3rem .45rem;border:1px solid #d4c9b0;border-radius:6px;background:#fff">' +
+              RENT_STATUS.map(function(s) { return '<option value="' + s + '"' + (s === status ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>'; }).join('') +
+            '</select>' +
+          '</label>' +
+          '<button class="btn-sm btn-del">Delete</button>' +
+        '</div>';
+
+      card.querySelector('.rent-status').addEventListener('change', function() {
+        updateRentStatus(id, this.value);
+      });
+      card.querySelector('.rent-save-notes').addEventListener('click', function() {
+        var notesEl = card.querySelector('.rent-admin-notes');
+        var statusEl = card.querySelector('.rent-notes-status');
+        saveRentNotes(id, notesEl.value.trim(), statusEl, this);
+      });
+      card.querySelector('.btn-del').addEventListener('click', function() {
+        deleteRentInquiry(id, d.name || 'this inquiry');
+      });
+
+      return card;
+    }
+
+    function updateRentStatus(id, status) {
+      if (RENT_STATUS.indexOf(status) === -1) return;
+      db.doc('rentalInquiries/' + id).update({
+        status: status,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) {
+        alert('Status update failed: ' + err.message);
+      });
+    }
+
+    function saveRentNotes(id, notes, statusEl, btnEl) {
+      if (notes.length > 2000) {
+        statusEl.textContent = 'Notes must be 2000 characters or less.';
+        statusEl.style.color = '#b02a37';
+        return;
+      }
+
+      btnEl.disabled = true;
+      statusEl.textContent = 'Saving...';
+      statusEl.style.color = 'var(--text-light)';
+
+      db.doc('rentalInquiries/' + id).update({
+        adminNotes: notes,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).then(function() {
+        statusEl.textContent = 'Notes saved.';
+        statusEl.style.color = '#196b36';
+      }).catch(function(err) {
+        statusEl.textContent = 'Save failed: ' + err.message;
+        statusEl.style.color = '#b02a37';
+      }).finally(function() {
+        btnEl.disabled = false;
+      });
+    }
+
+    function deleteRentInquiry(id, label) {
+      if (!confirm('Delete ' + label + '? This cannot be undone.')) return;
+      db.doc('rentalInquiries/' + id).delete().catch(function(err) {
+        alert('Delete failed: ' + err.message);
+      });
+    }
+
+    // ── Rental alert emails: load & save ─────────────────────────────────
+    var rentAlertEmails = [];
+
+    function loadRentalAlerts() {
+      db.doc('adminSettings/rentalAlerts').get().then(function(snap) {
+        rentAlertEmails = snap.exists ? (snap.data().emails || []) : [];
+        renderAlertChips();
+        document.getElementById('saveRentAlertsBtn').disabled = false;
+      }).catch(function(err) {
+        showErr(document.getElementById('rentAlertError'), 'Could not load alert recipients: ' + err.message);
+      });
+    }
+
+    function renderAlertChips() {
+      var wrap = document.getElementById('rentAlertChips');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      rentAlertEmails.forEach(function(email, idx) {
+        var chip = document.createElement('span');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:.3rem;background:#eef3fb;border:1px solid #c2d3ef;border-radius:999px;padding:.22rem .6rem .22rem .72rem;font-size:.82rem;color:#1f5e99;';
+        chip.innerHTML = escHtml(email) + '<button type="button" title="Remove" style="background:none;border:none;cursor:pointer;color:#7a9ec8;font-size:1rem;line-height:1;padding:0 .15rem">&times;</button>';
+        chip.querySelector('button').addEventListener('click', function() {
+          rentAlertEmails.splice(idx, 1);
+          renderAlertChips();
+        });
+        wrap.appendChild(chip);
+      });
+      if (!rentAlertEmails.length) {
+        wrap.innerHTML = '<span style="font-size:.82rem;color:var(--text-light)">No recipients yet.</span>';
+      }
+    }
+
+    function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    var rentAlertAddBtn = document.getElementById('rentAlertAddBtn');
+    var rentAlertEmailInput = document.getElementById('rentAlertEmailInput');
+    var saveRentAlertsBtn = document.getElementById('saveRentAlertsBtn');
+
+    if (rentAlertAddBtn && rentAlertEmailInput) {
+      rentAlertAddBtn.addEventListener('click', function() {
+        var input = rentAlertEmailInput;
+        var val = input.value.trim().toLowerCase();
+        var errEl = document.getElementById('rentAlertError');
+        if (!errEl) return;
+        if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          errEl.textContent = 'Enter a valid email address.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (rentAlertEmails.indexOf(val) !== -1) {
+          errEl.textContent = 'That address is already in the list.';
+          errEl.style.display = 'block';
+          return;
+        }
+        errEl.style.display = 'none';
+        rentAlertEmails.push(val);
+        input.value = '';
+        renderAlertChips();
+      });
+
+      rentAlertEmailInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); rentAlertAddBtn.click(); }
+      });
+    }
+
+    if (saveRentAlertsBtn) {
+      saveRentAlertsBtn.addEventListener('click', function() {
+        var errEl = document.getElementById('rentAlertError');
+        var okEl  = document.getElementById('rentAlertSuccess');
+        var btn   = this;
+        if (!errEl || !okEl) return;
+        errEl.style.display = 'none';
+        okEl.style.display = 'none';
+        btn.disabled = true;
+        db.doc('adminSettings/rentalAlerts').set({ emails: rentAlertEmails }, { merge: true })
+          .then(function() {
+            okEl.textContent = 'Alert recipients saved (' + rentAlertEmails.length + ' address' + (rentAlertEmails.length !== 1 ? 'es' : '') + ').';
+            okEl.style.display = 'block';
+          }).catch(function(err) {
+            showErr(errEl, 'Save failed: ' + err.message);
+          }).finally(function() { btn.disabled = false; });
+      });
+    }
+
+    function padZ(n) { return n < 10 ? '0' + n : '' + n; }
+
+    // ── Events: load ──────────────────────────────────────────────────────
+    var evUnsubscribe = null;
+
+    function loadEvents() {
+      if (evUnsubscribe) evUnsubscribe();
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 30);
+
+      evUnsubscribe = db.collection('events')
+        .where('date', '>=', firebase.firestore.Timestamp.fromDate(cutoff))
+        .orderBy('date', 'asc')
+        .onSnapshot(function(snap) {
+          document.getElementById('evLoading').style.display = 'none';
+          var list = document.getElementById('evList');
+          var cards = list.querySelectorAll('.ev-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+          var emptyMsg = document.getElementById('evEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts'; empty.id = 'evEmpty';
+            empty.textContent = 'No upcoming events. Add one above or use bulk generate.';
+            list.appendChild(empty);
+            return;
+          }
+
+          var now = new Date();
+          snap.forEach(function(doc) {
+            var card = buildEvCard(doc.id, doc.data(), now);
+            list.appendChild(card);
+          });
+        }, function(err) { console.error('Events load error:', err); });
+    }
+
+    function buildEvCard(id, d, now) {
+      var card = document.createElement('div');
+      var evDate = d.date ? d.date.toDate() : new Date(0);
+      var isPast = evDate < now;
+      card.className = 'ev-admin-card' + (isPast ? ' past' : '') + (d.active ? '' : ' inactive');
+      card.id = 'ev-' + id;
+
+      var dateStr = evDate.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+      var typeClass = 'ev-type-badge ev-type-' + (d.type || 'meeting');
+      var status = d.active ? '<span class="ann-status active">Active</span>' : '<span class="ann-status hidden">Hidden</span>';
+      var pastLabel = isPast ? '<span class="ev-past-label">Past</span>' : '';
+
+      card.innerHTML =
+        '<div class="ann-card-header">' +
+          '<span class="' + typeClass + '">' + esc(d.type || 'meeting') + '</span>' +
+          status + pastLabel +
+          '<span class="ann-date">' + esc(dateStr) + '</span>' +
+        '</div>' +
+        '<h4 class="ann-card-title">' + esc(d.title) + '</h4>' +
+        '<div class="ev-meta">' +
+          (d.time ? '<span>' + esc(d.time) + (d.timeNote ? ' \u00B7 ' + esc(d.timeNote) : '') + '</span>' : '') +
+          (d.location ? '<span>' + esc(d.location) + '</span>' : '') +
+        '</div>' +
+        '<div class="ann-card-actions">' +
+          '<button class="btn-sm btn-edit">Edit</button>' +
+          '<button class="btn-sm btn-toggle">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+          '<button class="btn-sm btn-del">Delete</button>' +
+        '</div>';
+
+      card.querySelector('.btn-edit').addEventListener('click', function() { startEvEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() { toggleEvActive(id, !d.active); });
+      card.querySelector('.btn-del').addEventListener('click', function() { deleteEv(id); });
+      return card;
+    }
+
+    // ── Events: create / update ───────────────────────────────────────────
+    document.getElementById('submitEv').addEventListener('click', function() {
+      var dateVal   = document.getElementById('evDate').value;
+      var title     = document.getElementById('evTitle').value.trim();
+      var type      = document.getElementById('evType').value;
+      var time      = document.getElementById('evTime').value.trim();
+      var timeNote  = document.getElementById('evTimeNote').value.trim();
+      var location  = document.getElementById('evLocation').value.trim();
+      var desc      = document.getElementById('evDesc').value.trim();
+      var active    = document.getElementById('evActive').checked;
+      var editingId = document.getElementById('editingEvId').value;
+      var errEl     = document.getElementById('evError');
+      errEl.style.display = 'none';
+
+      if (!dateVal) { showErr(errEl, 'Date is required.'); return; }
+      if (!title)   { showErr(errEl, 'Title is required.'); return; }
+
+      // Parse date at noon local time to avoid UTC offset day-crossing
+      var parts = dateVal.split('-');
+      var d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 12, 0, 0);
+
+      var btn = document.getElementById('submitEv');
+      btn.disabled = true;
+
+      var payload = {
+        title: title, type: type,
+        date: firebase.firestore.Timestamp.fromDate(d),
+        time: time, timeNote: timeNote,
+        location: location, description: desc,
+        active: active,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      };
+
+      var promise;
+      if (editingId) {
+        promise = db.doc('events/' + editingId).update(payload);
+      } else {
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        payload.createdBy = currentUser.uid;
+        promise = db.collection('events').add(payload);
+      }
+
+      promise.then(function() {
+        cancelEvEdit();
+        btn.disabled = false;
+      }).catch(function(err) {
+        btn.disabled = false;
+        showErr(errEl, 'Save failed: ' + err.message);
+      });
+    });
+
+    function startEvEdit(id, d) {
+      document.getElementById('editingEvId').value = id;
+      var evDate = d.date ? d.date.toDate() : new Date();
+      document.getElementById('evDate').value = evDate.getFullYear() + '-' + padZ(evDate.getMonth() + 1) + '-' + padZ(evDate.getDate());
+      document.getElementById('evTitle').value    = d.title || '';
+      document.getElementById('evType').value     = d.type || 'meeting';
+      document.getElementById('evTime').value     = d.time || '';
+      document.getElementById('evTimeNote').value = d.timeNote || '';
+      document.getElementById('evLocation').value = d.location || '';
+      document.getElementById('evDesc').value     = d.description || '';
+      document.getElementById('evActive').checked = !!d.active;
+      document.getElementById('evFormTitle').textContent  = 'Edit Event';
+      document.getElementById('submitEv').textContent     = 'Save Changes';
+      document.getElementById('cancelEvEditBtn').style.display = 'inline-block';
+      document.getElementById('evDate').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelEvEdit = function() {
+      document.getElementById('editingEvId').value = '';
+      document.getElementById('evDate').value      = '';
+      document.getElementById('evTitle').value     = '';
+      document.getElementById('evType').value      = 'meeting';
+      document.getElementById('evTime').value      = '{{eventTime}}';
+      document.getElementById('evTimeNote').value  = '';
+      document.getElementById('evLocation').value  = '{{address}}, {{locality}}';
+      document.getElementById('evDesc').value      = '';
+      document.getElementById('evActive').checked  = true;
+      document.getElementById('evFormTitle').textContent  = 'Add Event';
+      document.getElementById('submitEv').textContent     = 'Add Event';
+      document.getElementById('cancelEvEditBtn').style.display = 'none';
+      document.getElementById('evError').style.display   = 'none';
+    };
+
+    function toggleEvActive(id, makeActive) {
+      db.doc('events/' + id).update({
+        active: makeActive,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) { alert('Update failed: ' + err.message); });
+    }
+
+    function deleteEv(id) {
+      if (!confirm('Delete this event? This cannot be undone.')) return;
+      db.doc('events/' + id).delete()
+        .catch(function(err) { alert('Delete failed: ' + err.message); });
+    }
+
+    // ── Bulk generator ────────────────────────────────────────────────────
+    function nthWeekdayLocal(year, month, nth, weekday) {
+      var first  = new Date(year, month, 1);
+      var offset = (weekday - first.getDay() + 7) % 7;
+      return new Date(year, month, 1 + offset + (nth - 1) * 7, 12, 0, 0);
+    }
+
+    document.getElementById('bulkPreviewBtn').addEventListener('click', function() {
+      var startVal = document.getElementById('bulkStart').value; // 'YYYY-MM'
+      var endVal   = document.getElementById('bulkEnd').value;
+      var errEl    = document.getElementById('bulkError');
+      errEl.style.display = 'none';
+
+      if (!startVal || !endVal) { showErr(errEl, 'Please select both start and end months.'); return; }
+
+      var sp = startVal.split('-'), ep = endVal.split('-');
+      var sy = parseInt(sp[0]), sm = parseInt(sp[1]) - 1;
+      var ey = parseInt(ep[0]), em = parseInt(ep[1]) - 1;
+
+      if (ey < sy || (ey === sy && em < sm)) { showErr(errEl, 'End month must be after start month.'); return; }
+      if ((ey - sy) * 12 + em - sm > 23) { showErr(errEl, 'Select a range of up to 24 months.'); return; }
+      var weekday = Number(document.getElementById('bulkWeekday').value);
+      var weeksText = document.getElementById('bulkWeeks').value.trim();
+      if (!/^[1-5](\s*,\s*[1-5])*$/.test(weeksText)) { showErr(errEl, 'Enter week numbers from 1 to 5, separated by commas.'); return; }
+      var weeks = Array.from(new Set(weeksText.split(',').map(Number)));
+
+      var dates = [];
+      var y = sy, mo = sm;
+      while (y < ey || (y === ey && mo <= em)) {
+        weeks.forEach(function(week) {
+          var date = nthWeekdayLocal(y, mo, week, weekday);
+          if (date.getMonth() === mo) dates.push(date);
+        });
+        mo++;
+        if (mo > 11) { mo = 0; y++; }
+      }
+      dates.sort(function(a, b) { return a - b; });
+
+      var listEl = document.getElementById('bulkDateList');
+      listEl.innerHTML = '';
+      dates.forEach(function(d) {
+        var val = d.getFullYear() + '-' + padZ(d.getMonth() + 1) + '-' + padZ(d.getDate());
+        var lbl = d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+        var label = document.createElement('label');
+        label.className = 'bulk-date-item';
+        label.innerHTML = '<input type="checkbox" class="bulk-date-check" value="' + val + '" checked> <span>' + lbl + '</span>';
+        listEl.appendChild(label);
+      });
+
+      document.getElementById('bulkPreview').style.display = 'block';
+    });
+
+    document.getElementById('bulkCancelBtn').addEventListener('click', function() {
+      document.getElementById('bulkPreview').style.display = 'none';
+    });
+
+    document.getElementById('bulkCreateBtn').addEventListener('click', function() {
+      var checks = document.querySelectorAll('.bulk-date-check:checked');
+      if (!checks.length) { showErr(document.getElementById('bulkError'), 'No dates selected.'); return; }
+
+      var time     = document.getElementById('bulkTime').value.trim() || '{{eventTime}}';
+      var timeNote = document.getElementById('bulkTimeNote').value.trim();
+      var location = document.getElementById('bulkLocation').value.trim();
+
+      var btn = document.getElementById('bulkCreateBtn');
+      btn.disabled = true; btn.textContent = 'Creating\u2026';
+
+      var batch = db.batch();
+      var count = 0;
+      checks.forEach(function(check) {
+        var parts = check.value.split('-');
+        var d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 12, 0, 0);
+        var ref = db.collection('events').doc();
+        batch.set(ref, {
+          title: 'Regular Communication', type: 'meeting',
+          date: firebase.firestore.Timestamp.fromDate(d),
+          time: time, timeNote: timeNote,
+          location: location, description: '',
+          active: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdBy: currentUser.uid
+        });
+        count++;
+      });
+
+      batch.commit().then(function() {
+        btn.disabled = false; btn.textContent = 'Create All';
+        document.getElementById('bulkPreview').style.display = 'none';
+        document.getElementById('bulkStart').value = '';
+        document.getElementById('bulkEnd').value   = '';
+        alert(count + ' event' + (count !== 1 ? 's' : '') + ' created successfully!');
+      }).catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Create All';
+        showErr(document.getElementById('bulkError'), 'Create failed: ' + err.message);
+      });
+    });
+
+    // ── Photos: load ──────────────────────────────────────────────────────
+    var photoUnsubscribe = null;
+
+    function loadPhotos() {
+      if (photoUnsubscribe) photoUnsubscribe();
+      photoUnsubscribe = db.collection('photos')
+        .orderBy('order', 'asc')
+        .onSnapshot(function(snap) {
+          document.getElementById('photoLoading').style.display = 'none';
+          var list = document.getElementById('photoList');
+          var cards = list.querySelectorAll('.photo-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+          var emptyMsg = document.getElementById('photoEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts'; empty.id = 'photoEmpty';
+            empty.textContent = 'No gallery photos yet. Add one above.';
+            list.appendChild(empty);
+            var seedBtn = document.createElement('button');
+            seedBtn.className = 'btn-sm btn-edit';
+            seedBtn.style.marginTop = '.6rem';
+            seedBtn.textContent = 'Import existing gallery photos';
+            seedBtn.addEventListener('click', seedDefaultPhotos);
+            list.appendChild(seedBtn);
+            return;
+          }
+
+          snap.forEach(function(doc) {
+            list.appendChild(buildPhotoCard(doc.id, doc.data()));
+          });
+        }, function(err) { console.error('Photos load error:', err); });
+    }
+
+    function buildPhotoCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'photo-admin-card' + (d.active ? '' : ' inactive');
+      card.id = 'pc-' + id;
+      var status = d.active
+        ? '<span class="ann-status active">Visible</span>'
+        : '<span class="ann-status hidden">Hidden</span>';
+      var thumb = d.url
+        ? '<img src="' + esc(d.url) + '" alt="" class="photo-admin-thumb">'
+        : '<div class="photo-admin-thumb photo-admin-no-img">#' + (d.order || '?') + '</div>';
+      card.innerHTML =
+        thumb +
+        '<div class="photo-admin-body">' +
+          '<div class="ann-card-header">' +
+            '<span style="font-weight:600;color:var(--navy)">' + esc(d.label || '(no label)') + '</span>' +
+            status +
+            '<span class="ann-date">Order: ' + (d.order || '\u2014') + '</span>' +
+          '</div>' +
+          (d.alt ? '<p style="font-size:.8rem;color:var(--text-light);margin:.2rem 0">' + esc(d.alt) + '</p>' : '') +
+          '<div class="ann-card-actions">' +
+            '<button class="btn-sm btn-edit">Edit</button>' +
+            '<button class="btn-sm btn-toggle">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+            '<button class="btn-sm btn-del">Delete</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('.btn-edit').addEventListener('click', function() { startPhotoEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() { togglePhotoActive(id, !d.active); });
+      card.querySelector('.btn-del').addEventListener('click', function() { deletePhoto(id); });
+      return card;
+    }
+
+    // ── Photos: file preview ──────────────────────────────────────────────
+    document.getElementById('photoFile').addEventListener('change', function() {
+      var file = this.files[0];
+      var wrap = document.getElementById('photoPreviewWrap');
+      var prev = document.getElementById('photoPreview');
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function(e) { prev.src = e.target.result; wrap.style.display = 'block'; };
+        reader.readAsDataURL(file);
+      } else {
+        wrap.style.display = 'none'; prev.src = '';
+      }
+    });
+
+    // ── Photos: create / update ───────────────────────────────────────────
+    document.getElementById('submitPhoto').addEventListener('click', function() {
+      var label    = document.getElementById('photoLabel').value.trim();
+      var alt      = document.getElementById('photoAlt').value.trim();
+      var order    = parseInt(document.getElementById('photoOrder').value, 10) || 1;
+      var active   = document.getElementById('photoActive').checked;
+      var editingId     = document.getElementById('editingPhotoId').value;
+      var existingUrl   = document.getElementById('photoUrl').value;
+      var fileInput = document.getElementById('photoFile');
+      var file      = fileInput.files[0] || null;
+      var errEl     = document.getElementById('photoError');
+      errEl.style.display = 'none';
+
+      if (!label) { showErr(errEl, 'Hover label is required.'); return; }
+      if (!file && !existingUrl) { showErr(errEl, 'Please select an image file.'); return; }
+
+      var btn  = document.getElementById('submitPhoto');
+      var prog = document.getElementById('photoUploadProgress');
+      btn.disabled = true;
+
+      function doSave(url) {
+        var payload = {
+          url: url, label: label, alt: alt, order: order, active: active,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: currentUser.uid
+        };
+        var promise;
+        if (editingId) {
+          promise = db.doc('photos/' + editingId).update(payload);
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          payload.createdBy = currentUser.uid;
+          promise = db.collection('photos').add(payload);
+        }
+        promise.then(function() {
+          cancelPhotoEdit();
+          btn.disabled = false;
+          prog.style.display = 'none';
+        }).catch(function(err) {
+          btn.disabled = false;
+          prog.style.display = 'none';
+          showErr(errEl, 'Save failed: ' + err.message);
+        });
+      }
+
+      if (file) {
+        prog.textContent = 'Uploading image\u2026';
+        prog.style.display = 'block';
+        var ext = file.name.split('.').pop().toLowerCase();
+        var ref = storage.ref('photos/' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '.' + ext);
+        ref.put(file).then(function(snap) {
+          return snap.ref.getDownloadURL();
+        }).then(function(url) {
+          doSave(url);
+        }).catch(function(err) {
+          btn.disabled = false;
+          prog.style.display = 'none';
+          showErr(errEl, 'Upload failed: ' + err.message);
+        });
+      } else {
+        doSave(existingUrl);
+      }
+    });
+
+    function startPhotoEdit(id, d) {
+      document.getElementById('editingPhotoId').value = id;
+      document.getElementById('photoLabel').value     = d.label || '';
+      document.getElementById('photoAlt').value       = d.alt   || '';
+      document.getElementById('photoOrder').value     = d.order || 1;
+      document.getElementById('photoActive').checked  = !!d.active;
+      document.getElementById('photoUrl').value       = d.url   || '';
+      var curWrap = document.getElementById('photoCurrentWrap');
+      var curImg  = document.getElementById('photoCurrent');
+      if (d.url) { curImg.src = d.url; curWrap.style.display = 'block'; }
+      else { curImg.src = ''; curWrap.style.display = 'none'; }
+      document.getElementById('photoPreviewWrap').style.display = 'none';
+      document.getElementById('photoPreview').src = '';
+      document.getElementById('photoFile').value = '';
+      document.getElementById('photoFormTitle').textContent      = 'Edit Gallery Photo';
+      document.getElementById('submitPhoto').textContent         = 'Save Changes';
+      document.getElementById('cancelPhotoEditBtn').style.display = 'inline-block';
+      document.getElementById('photoLabel').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelPhotoEdit = function() {
+      document.getElementById('editingPhotoId').value = '';
+      document.getElementById('photoLabel').value     = '';
+      document.getElementById('photoAlt').value       = '';
+      document.getElementById('photoOrder').value     = 1;
+      document.getElementById('photoActive').checked  = true;
+      document.getElementById('photoUrl').value       = '';
+      document.getElementById('photoFile').value      = '';
+      document.getElementById('photoCurrentWrap').style.display  = 'none';
+      document.getElementById('photoCurrent').src     = '';
+      document.getElementById('photoPreviewWrap').style.display  = 'none';
+      document.getElementById('photoPreview').src     = '';
+      document.getElementById('photoUploadProgress').style.display = 'none';
+      document.getElementById('photoFormTitle').textContent       = 'Add Gallery Photo';
+      document.getElementById('submitPhoto').textContent          = 'Add Photo';
+      document.getElementById('cancelPhotoEditBtn').style.display = 'none';
+      document.getElementById('photoError').style.display         = 'none';
+    };
+
+    window.removePhotoImage = function() {
+      document.getElementById('photoUrl').value = '';
+      document.getElementById('photoCurrentWrap').style.display = 'none';
+      document.getElementById('photoCurrent').src = '';
+    };
+
+    function togglePhotoActive(id, makeActive) {
+      db.doc('photos/' + id).update({
+        active: makeActive,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) { alert('Update failed: ' + err.message); });
+    }
+
+    function deletePhoto(id) {
+      if (!confirm('Delete this photo? This cannot be undone.')) return;
+      db.doc('photos/' + id).delete()
+        .catch(function(err) { alert('Delete failed: ' + err.message); });
+    }
+
+    function seedDefaultPhotos() {
+      if (!confirm('Import the 5 existing gallery photos from the website so they can be managed here?')) return;
+      var now = firebase.firestore.FieldValue.serverTimestamp();
+      var photos = [
+        { url: 'assets/placeholder.svg', label: 'Lodge Room',              alt: 'Lodge Room Interior',          order: 1 },
+        { url: 'assets/placeholder.svg',                label: 'Lodge Furnishings',          alt: 'Lodge Furnishings',            order: 2 },
+        { url: 'assets/placeholder.svg',                label: 'Lodge Room Details',         alt: 'Lodge Room Details',           order: 3 },
+        { url: 'assets/placeholder.svg',                label: 'Fellowship Hall',            alt: 'Fellowship Hall',              order: 4 },
+        { url: 'assets/placeholder.svg',      label: 'Kitchen (Available to Rent)', alt: 'Lodge Kitchen',               order: 5 }
+      ];
+      var promises = photos.map(function(p) {
+        return db.collection('photos').add({
+          url: p.url, label: p.label, alt: p.alt, order: p.order, active: true,
+          createdAt: now, createdBy: currentUser.uid,
+          updatedAt: now, updatedBy: currentUser.uid
+        });
+      });
+      Promise.all(promises)
+        .then(function() { alert('5 photos imported. You can now manage them from the Gallery Photos tab.'); })
+        .catch(function(err) { alert('Import failed: ' + err.message); });
+    }
+
+    // ── Community: load ───────────────────────────────────────────────────
+    var commUnsubscribe = null;
+    function loadCommunity() {
+      if (commUnsubscribe) commUnsubscribe();
+      commUnsubscribe = db.collection('community')
+        .orderBy('order', 'asc')
+        .onSnapshot(function(snap) {
+          document.getElementById('commLoading').style.display = 'none';
+          var list = document.getElementById('commList');
+          var cards = list.querySelectorAll('.comm-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+          var emptyMsg = document.getElementById('commEmpty');
+          if (emptyMsg) emptyMsg.remove();
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts'; empty.id = 'commEmpty';
+            empty.textContent = 'No community cards yet. Add one above.';
+            list.appendChild(empty);
+            var seedBtn = document.createElement('button');
+            seedBtn.className = 'btn-sm btn-edit';
+            seedBtn.style.marginTop = '.6rem';
+            seedBtn.textContent = 'Import existing community cards';
+            seedBtn.addEventListener('click', seedDefaultComm);
+            list.appendChild(seedBtn);
+            return;
+          }
+          snap.forEach(function(doc) {
+            list.appendChild(buildCommCard(doc.id, doc.data()));
+          });
+        }, function(err) { console.error('Community load error:', err); });
+    }
+
+    function buildCommCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'comm-admin-card' + (d.active ? '' : ' inactive');
+      card.id = 'cc-' + id;
+      var status = d.active
+        ? '<span class="ann-status active">Visible</span>'
+        : '<span class="ann-status hidden">Hidden</span>';
+      var thumb = d.imageUrl
+        ? '<img src="' + esc(d.imageUrl) + '" alt="" class="photo-admin-thumb">'
+        : '<div class="photo-admin-thumb photo-admin-no-img">#' + (d.order || '?') + '</div>';
+      card.innerHTML =
+        thumb +
+        '<div class="photo-admin-body">' +
+          '<div class="ann-card-header">' +
+            '<span style="font-weight:600;color:var(--navy)">' + esc(d.title || '(no title)') + '</span>' +
+            status +
+            '<span class="ann-date">Order: ' + (d.order || '\u2014') + '</span>' +
+          '</div>' +
+          (d.description ? '<p style="font-size:.8rem;color:var(--text-light);margin:.2rem 0">' + esc(d.description.substring(0, 80)) + (d.description.length > 80 ? '\u2026' : '') + '</p>' : '') +
+          (d.linkUrl ? '<p style="font-size:.75rem;color:var(--gold);margin:.1rem 0"><a href="' + esc(d.linkUrl) + '" target="_blank" rel="noopener">' + esc(d.linkUrl.replace(/^https?:\/\//, '')) + '</a></p>' : '') +
+          '<div class="ann-card-actions">' +
+            '<button class="btn-sm btn-edit">Edit</button>' +
+            '<button class="btn-sm btn-toggle">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+            '<button class="btn-sm btn-del">Delete</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('.btn-edit').addEventListener('click', function() { startCommEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() { toggleCommActive(id, !d.active); });
+      card.querySelector('.btn-del').addEventListener('click', function() { deleteComm(id); });
+      return card;
+    }
+
+    // ── Community: file preview ───────────────────────────────────────────
+    document.getElementById('commImageFile').addEventListener('change', function() {
+      var file = this.files[0];
+      var wrap = document.getElementById('commImagePreviewWrap');
+      var prev = document.getElementById('commImagePreview');
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function(e) { prev.src = e.target.result; wrap.style.display = 'block'; };
+        reader.readAsDataURL(file);
+      } else {
+        wrap.style.display = 'none'; prev.src = '';
+      }
+    });
+
+    // ── Community: create / update ────────────────────────────────────────
+    document.getElementById('submitComm').addEventListener('click', function() {
+      var title    = document.getElementById('commTitle').value.trim();
+      var desc     = document.getElementById('commDescription').value.trim();
+      var linkUrl  = document.getElementById('commLinkUrl').value.trim();
+      var imageAlt = document.getElementById('commImageAlt').value.trim();
+      var order    = parseInt(document.getElementById('commOrder').value, 10) || 1;
+      var active   = document.getElementById('commActive').checked;
+      var editingId   = document.getElementById('editingCommId').value;
+      var existingUrl = document.getElementById('commImageUrl').value;
+      var fileInput   = document.getElementById('commImageFile');
+      var file        = fileInput.files[0] || null;
+      var errEl       = document.getElementById('commError');
+      errEl.style.display = 'none';
+
+      if (!title) { showErr(errEl, 'Title is required.'); return; }
+      if (!desc)  { showErr(errEl, 'Description is required.'); return; }
+      if (!file && !existingUrl) { showErr(errEl, 'Please select an image file.'); return; }
+      if (linkUrl && !/^https?:\/\//i.test(linkUrl)) { showErr(errEl, 'External link must start with http:// or https://'); return; }
+
+      var btn  = document.getElementById('submitComm');
+      var prog = document.getElementById('commUploadProgress');
+      btn.disabled = true;
+
+      function doSave(url) {
+        var payload = {
+          title: title, description: desc, linkUrl: linkUrl,
+          imageUrl: url, imageAlt: imageAlt,
+          order: order, active: active,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: currentUser.uid
+        };
+        var promise;
+        if (editingId) {
+          promise = db.doc('community/' + editingId).update(payload);
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          payload.createdBy = currentUser.uid;
+          promise = db.collection('community').add(payload);
+        }
+        promise.then(function() {
+          cancelCommEdit();
+          btn.disabled = false;
+          prog.style.display = 'none';
+        }).catch(function(err) {
+          btn.disabled = false;
+          prog.style.display = 'none';
+          showErr(errEl, 'Save failed: ' + err.message);
+        });
+      }
+
+      if (file) {
+        prog.textContent = 'Uploading image\u2026';
+        prog.style.display = 'block';
+        var ext = file.name.split('.').pop().toLowerCase();
+        var ref = storage.ref('community/' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '.' + ext);
+        ref.put(file).then(function(snap) {
+          return snap.ref.getDownloadURL();
+        }).then(function(url) {
+          doSave(url);
+        }).catch(function(err) {
+          btn.disabled = false;
+          prog.style.display = 'none';
+          showErr(errEl, 'Upload failed: ' + err.message);
+        });
+      } else {
+        doSave(existingUrl);
+      }
+    });
+
+    function startCommEdit(id, d) {
+      document.getElementById('editingCommId').value   = id;
+      document.getElementById('commTitle').value       = d.title       || '';
+      document.getElementById('commDescription').value = d.description || '';
+      document.getElementById('commLinkUrl').value     = d.linkUrl     || '';
+      document.getElementById('commImageAlt').value    = d.imageAlt    || '';
+      document.getElementById('commOrder').value       = d.order       || 1;
+      document.getElementById('commActive').checked    = !!d.active;
+      document.getElementById('commImageUrl').value    = d.imageUrl    || '';
+      var curWrap = document.getElementById('commImageCurrentWrap');
+      var curImg  = document.getElementById('commImageCurrent');
+      if (d.imageUrl) { curImg.src = d.imageUrl; curWrap.style.display = 'block'; }
+      else { curImg.src = ''; curWrap.style.display = 'none'; }
+      document.getElementById('commImagePreviewWrap').style.display = 'none';
+      document.getElementById('commImagePreview').src = '';
+      document.getElementById('commImageFile').value = '';
+      document.getElementById('commFormTitle').textContent       = 'Edit Community Card';
+      document.getElementById('submitComm').textContent          = 'Save Changes';
+      document.getElementById('cancelCommEditBtn').style.display = 'inline-block';
+      document.getElementById('commTitle').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelCommEdit = function() {
+      document.getElementById('editingCommId').value   = '';
+      document.getElementById('commTitle').value       = '';
+      document.getElementById('commDescription').value = '';
+      document.getElementById('commLinkUrl').value     = '';
+      document.getElementById('commImageAlt').value    = '';
+      document.getElementById('commOrder').value       = 1;
+      document.getElementById('commActive').checked    = true;
+      document.getElementById('commImageUrl').value    = '';
+      document.getElementById('commImageFile').value   = '';
+      document.getElementById('commImageCurrentWrap').style.display  = 'none';
+      document.getElementById('commImageCurrent').src  = '';
+      document.getElementById('commImagePreviewWrap').style.display  = 'none';
+      document.getElementById('commImagePreview').src  = '';
+      document.getElementById('commUploadProgress').style.display    = 'none';
+      document.getElementById('commFormTitle').textContent       = 'Add Community Card';
+      document.getElementById('submitComm').textContent          = 'Add Card';
+      document.getElementById('cancelCommEditBtn').style.display = 'none';
+      document.getElementById('commError').style.display         = 'none';
+    };
+
+    window.removeCommImage = function() {
+      document.getElementById('commImageUrl').value = '';
+      document.getElementById('commImageCurrentWrap').style.display = 'none';
+      document.getElementById('commImageCurrent').src = '';
+    };
+
+    function toggleCommActive(id, makeActive) {
+      db.doc('community/' + id).update({
+        active: makeActive,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.uid
+      }).catch(function(err) { alert('Update failed: ' + err.message); });
+    }
+
+    function deleteComm(id) {
+      if (!confirm('Delete this community card? This cannot be undone.')) return;
+      db.doc('community/' + id).delete()
+        .catch(function(err) { alert('Delete failed: ' + err.message); });
+    }
+
+    function seedDefaultComm() {
+      if (!confirm('Import the 3 existing community involvement cards from the website so they can be managed here?')) return;
+      var now = firebase.firestore.FieldValue.serverTimestamp();
+      var items = [
+        {
+          title: 'Community Partnership',
+          description: 'Replace this example with the community partnerships and causes your lodge supports.',
+          imageUrl: 'assets/placeholder.svg',
+          imageAlt: 'Community Partnership',
+          linkUrl: '{{communityUrl}}',
+          order: 1
+        },
+        {
+          title: 'Community Service',
+          description: 'Replace this example with a service project and how neighbors can participate.',
+          imageUrl: 'assets/placeholder.svg',
+          imageAlt: 'Community Service',
+          linkUrl: '',
+          order: 2
+        },
+        {
+          title: 'Lodge Fellowship & Events',
+          description: 'Replace this example with gatherings that bring your lodge and community together.',
+          imageUrl: 'assets/placeholder.svg',
+          imageAlt: 'Lodge Fellowship',
+          linkUrl: '',
+          order: 3
+        }
+      ];
+      var promises = items.map(function(item) {
+        return db.collection('community').add({
+          title: item.title, description: item.description,
+          imageUrl: item.imageUrl, imageAlt: item.imageAlt,
+          linkUrl: item.linkUrl, order: item.order, active: true,
+          createdAt: now, createdBy: currentUser.uid,
+          updatedAt: now, updatedBy: currentUser.uid
+        });
+      });
+      Promise.all(promises)
+        .then(function() { alert('3 community cards imported. You can now edit them from the Community tab.'); })
+        .catch(function(err) { alert('Import failed: ' + err.message); });
+    }
+
+    // ── History: photo state ──────────────────────────────────────────────
+    var histUnsubscribe  = null;
+    var histPhotoItems   = []; // [{file, objectUrl, url, storagePath, caption}]
+    var histRemovedPhotos = []; // [{url, storagePath}] - removed during edit, deleted on save
+
+    function renderHistPhotos() {
+      var list = document.getElementById('histPhotosList');
+      list.innerHTML = '';
+      for (var i = 0; i < histPhotoItems.length; i++) {
+        (function(idx) {
+          var item = histPhotoItems[idx];
+          var row = document.createElement('div');
+          row.className = 'hist-photo-row';
+          var src = item.objectUrl || item.url || '';
+          row.innerHTML =
+            '<img class="hist-photo-thumb" src="' + esc(src) + '" alt="">' +
+            '<input type="text" class="hist-photo-caption" placeholder="Caption (optional)" maxlength="200" value="' + esc(item.caption) + '">' +
+            '<button type="button" class="btn-sm btn-del" style="flex-shrink:0">Remove</button>';
+          row.querySelector('.hist-photo-caption').addEventListener('input', function() {
+            histPhotoItems[idx].caption = this.value;
+          });
+          row.querySelector('.btn-del').addEventListener('click', function() {
+            var removed = histPhotoItems.splice(idx, 1)[0];
+            if (removed.objectUrl) URL.revokeObjectURL(removed.objectUrl);
+            if (removed.url && removed.storagePath) histRemovedPhotos.push(removed);
+            renderHistPhotos();
+          });
+          list.appendChild(row);
+        })(i);
+      }
+    }
+
+    document.getElementById('addHistPhotoBtn').addEventListener('click', function() {
+      document.getElementById('histPhotoFileInput').value = '';
+      document.getElementById('histPhotoFileInput').click();
+    });
+
+    document.getElementById('histPhotoFileInput').addEventListener('change', function() {
+      var files = this.files;
+      for (var i = 0; i < files.length; i++) {
+        if (histPhotoItems.length >= 10) break;
+        var f = files[i];
+        if (!f.type.match(/^image\//)) continue;
+        histPhotoItems.push({file: f, objectUrl: URL.createObjectURL(f), url: null, storagePath: null, caption: ''});
+      }
+      renderHistPhotos();
+    });
+
+    // ── History: load ─────────────────────────────────────────────────────
+    function loadHistory() {
+      if (histUnsubscribe) histUnsubscribe();
+      histUnsubscribe = db.collection('history')
+        .orderBy('order', 'asc')
+        .onSnapshot(function(snap) {
+          document.getElementById('histLoading').style.display = 'none';
+          var list = document.getElementById('histList');
+          var cards = list.querySelectorAll('.ann-admin-card');
+          for (var i = 0; i < cards.length; i++) { cards[i].remove(); }
+          var emptyMsg = document.getElementById('histEmpty');
+          if (emptyMsg) emptyMsg.remove();
+
+          if (snap.empty) {
+            var empty = document.createElement('p');
+            empty.className = 'no-posts'; empty.id = 'histEmpty';
+            empty.textContent = 'No articles yet. Add one above.';
+            list.appendChild(empty);
+            return;
+          }
+          snap.forEach(function(doc) {
+            list.appendChild(buildHistCard(doc.id, doc.data()));
+          });
+        }, function(err) { console.error('History load error:', err); });
+    }
+
+    function buildHistCard(id, d) {
+      var card = document.createElement('div');
+      card.className = 'ann-admin-card' + (d.active ? '' : ' inactive');
+      card.id = 'hist-' + id;
+      var status = d.active ? '<span class="ann-status active">Visible</span>' : '<span class="ann-status hidden">Hidden</span>';
+      var eraHtml = d.era ? '<span style="font-size:.72rem;font-weight:700;color:var(--gold);letter-spacing:.08em;text-transform:uppercase">' + esc(d.era) + '</span>' : '';
+      var bodyPreview = esc((d.body || '').substring(0, 100) + ((d.body || '').length > 100 ? '\u2026' : ''));
+      var photoCount = (d.photos && d.photos.length) ? d.photos.length : 0;
+      var photoLabel = photoCount > 0 ? '<span style="font-size:.72rem;color:var(--text-light)">' + photoCount + '\u00a0photo' + (photoCount !== 1 ? 's' : '') + '</span>' : '';
+      card.innerHTML =
+        '<div class="ann-card-header">' +
+          eraHtml + status +
+          '<span class="ann-date">Order: ' + (d.order || '&mdash;') + '</span>' +
+        '</div>' +
+        '<h4 class="ann-card-title">' + esc(d.title || '(no title)') + '</h4>' +
+        '<p class="ann-card-body">' + bodyPreview + '</p>' +
+        (photoLabel ? '<p style="margin:.1rem 0 .5rem">' + photoLabel + '</p>' : '') +
+        '<div class="ann-card-actions">' +
+          '<button class="btn-sm btn-edit">Edit</button>' +
+          '<button class="btn-sm btn-toggle">' + (d.active ? 'Hide' : 'Show') + '</button>' +
+          '<button class="btn-sm btn-del">Delete</button>' +
+        '</div>';
+      card.querySelector('.btn-edit').addEventListener('click', function() { startHistEdit(id, d); });
+      card.querySelector('.btn-toggle').addEventListener('click', function() {
+        db.doc('history/' + id).update({ active: !d.active, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: currentUser.uid });
+      });
+      card.querySelector('.btn-del').addEventListener('click', function() {
+        if (confirm('Delete "' + (d.title || 'this article') + '"? This cannot be undone.')) {
+          var photos = d.photos || [];
+          for (var i = 0; i < photos.length; i++) {
+            if (photos[i].storagePath) storage.ref(photos[i].storagePath).delete().catch(function(){});
+          }
+          db.doc('history/' + id).delete().catch(function(err) { alert('Delete failed: ' + err.message); });
+        }
+      });
+      return card;
+    }
+
+    // ── History: char counter ─────────────────────────────────────────────
+    document.getElementById('histBody').addEventListener('input', function() {
+      document.getElementById('histBodyCount').textContent = this.value.length;
+    });
+
+    // ── History: create / update ──────────────────────────────────────────
+    document.getElementById('submitHist').addEventListener('click', function() {
+      var title     = document.getElementById('histTitle').value.trim();
+      var era       = document.getElementById('histEra').value.trim();
+      var order     = parseInt(document.getElementById('histOrder').value, 10) || 1;
+      var body      = document.getElementById('histBody').value.trim();
+      var active    = document.getElementById('histActive').checked;
+      var editingId = document.getElementById('editingHistId').value;
+      var errEl     = document.getElementById('histError');
+      errEl.style.display = 'none';
+
+      if (!title) { showErr(errEl, 'Title is required.'); return; }
+      if (!body)  { showErr(errEl, 'Article text is required.'); return; }
+
+      // Sync any un-fired caption edits from DOM
+      var captionInputs = document.querySelectorAll('#histPhotosList .hist-photo-caption');
+      for (var ci = 0; ci < captionInputs.length; ci++) {
+        if (histPhotoItems[ci]) histPhotoItems[ci].caption = captionInputs[ci].value.trim();
+      }
+
+      var btn = document.getElementById('submitHist');
+      btn.disabled = true;
+
+      // Collect photos that still need uploading
+      var toUpload = [];
+      for (var pi = 0; pi < histPhotoItems.length; pi++) {
+        if (histPhotoItems[pi].file) {
+          var f = histPhotoItems[pi].file;
+          var ext = f.name.split('.').pop().toLowerCase();
+          var sRef = storage.ref('history/' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '.' + ext);
+          toUpload.push({idx: pi, file: f, ref: sRef});
+        }
+      }
+
+      function doSaveHist() {
+        var photos = [];
+        for (var i = 0; i < histPhotoItems.length; i++) {
+          var item = histPhotoItems[i];
+          if (item.url) {
+            photos.push({url: item.url, caption: item.caption || '', storagePath: item.storagePath || ''});
+          }
+        }
+        var payload = {
+          title: title, era: era, order: order, body: body, active: active,
+          photos: photos,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: currentUser.uid
+        };
+        var promise;
+        if (editingId) {
+          for (var ri = 0; ri < histRemovedPhotos.length; ri++) {
+            if (histRemovedPhotos[ri].storagePath) {
+              storage.ref(histRemovedPhotos[ri].storagePath).delete().catch(function(){});
+            }
+          }
+          promise = db.doc('history/' + editingId).update(payload);
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          payload.createdBy = currentUser.uid;
+          promise = db.collection('history').add(payload);
+        }
+        promise.then(function() {
+          cancelHistEdit();
+          btn.disabled = false;
+        }).catch(function(err) {
+          btn.disabled = false;
+          showErr(errEl, 'Save failed: ' + err.message);
+        });
+      }
+
+      if (toUpload.length === 0) {
+        doSaveHist();
+      } else {
+        var uploadTasks = toUpload.map(function(item) {
+          return (function(ui) {
+            return ui.ref.put(ui.file).then(function(snap) {
+              return snap.ref.getDownloadURL().then(function(url) {
+                return {idx: ui.idx, url: url, storagePath: snap.ref.fullPath};
+              });
+            });
+          })(item);
+        });
+        Promise.all(uploadTasks).then(function(results) {
+          for (var ri = 0; ri < results.length; ri++) {
+            var r = results[ri];
+            histPhotoItems[r.idx].url = r.url;
+            histPhotoItems[r.idx].storagePath = r.storagePath;
+            histPhotoItems[r.idx].file = null;
+          }
+          doSaveHist();
+        }).catch(function(err) {
+          btn.disabled = false;
+          showErr(errEl, 'Photo upload failed: ' + err.message);
+        });
+      }
+    });
+
+    function startHistEdit(id, d) {
+      document.getElementById('editingHistId').value = id;
+      document.getElementById('histTitle').value     = d.title || '';
+      document.getElementById('histEra').value       = d.era   || '';
+      document.getElementById('histOrder').value     = d.order || 1;
+      document.getElementById('histBody').value      = d.body  || '';
+      document.getElementById('histBodyCount').textContent = (d.body || '').length;
+      document.getElementById('histActive').checked  = !!d.active;
+      histPhotoItems = [];
+      histRemovedPhotos = [];
+      var existingPhotos = d.photos || [];
+      for (var i = 0; i < existingPhotos.length; i++) {
+        var p = existingPhotos[i];
+        histPhotoItems.push({file: null, objectUrl: null, url: p.url || '', storagePath: p.storagePath || '', caption: p.caption || ''});
+      }
+      renderHistPhotos();
+      document.getElementById('histFormTitle').textContent     = 'Edit Article';
+      document.getElementById('submitHist').textContent        = 'Save Changes';
+      document.getElementById('cancelHistEditBtn').style.display = 'inline-block';
+      document.getElementById('histTitle').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelHistEdit = function() {
+      document.getElementById('editingHistId').value = '';
+      document.getElementById('histTitle').value     = '';
+      document.getElementById('histEra').value       = '';
+      document.getElementById('histOrder').value     = 1;
+      document.getElementById('histBody').value      = '';
+      document.getElementById('histBodyCount').textContent = '0';
+      document.getElementById('histActive').checked  = true;
+      for (var i = 0; i < histPhotoItems.length; i++) {
+        if (histPhotoItems[i].objectUrl) URL.revokeObjectURL(histPhotoItems[i].objectUrl);
+      }
+      histPhotoItems = [];
+      histRemovedPhotos = [];
+      renderHistPhotos();
+      document.getElementById('histFormTitle').textContent     = 'Add History Article';
+      document.getElementById('submitHist').textContent        = 'Save Article';
+      document.getElementById('cancelHistEditBtn').style.display = 'none';
+      document.getElementById('histError').style.display       = 'none';
+    };
+
+  })();
+  </script>
+</body>
+</html>

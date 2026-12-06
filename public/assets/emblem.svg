@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Generic lodge emblem">
+  <circle cx="80" cy="80" r="74" fill="#1a2744" stroke="#c9a84c" stroke-width="4"/>
+  <g fill="none" stroke="#e8cc80" stroke-width="7" stroke-linejoin="round">
+    <path d="M42 65 80 114 118 65M45 120 80 36 115 120"/>
+  </g>
+  <circle cx="80" cy="36" r="6" fill="#e8cc80"/>
+</svg>

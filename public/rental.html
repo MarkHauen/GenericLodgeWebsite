@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit a lodge rental interest form and view known blocked dates for {{name}} #{{number}}.">
+  <title>Lodge Rentals | {{name}} #{{number}}</title>
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="site-config.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar" id="navbar" style="background:rgba(15,23,41,0.99)">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand">
+          <img src="assets/emblem.svg" alt="Square and Compass">
+          <div>
+            <div class="brand-name">{{name}}</div>
+            <div class="brand-sub">Free &amp; Accepted Masons &middot; #{{number}}</div>
+          </div>
+        </a>
+        <ul class="navbar-nav">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#meetings">Meetings</a></li>
+          <li><a href="index.html#community">Community</a></li>
+          <li><a href="index.html#gallery">Our Lodge</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="login.html" class="nav-login">Member Login</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html#about" class="mnav">About</a>
+      <a href="index.html#meetings" class="mnav">Meetings</a>
+      <a href="index.html#community" class="mnav">Community</a>
+      <a href="index.html#gallery" class="mnav">Our Lodge</a>
+      <a href="index.html#contact" class="mnav">Contact</a>
+      <a href="login.html" class="m-login">Member Login</a>
+    </div>
+  </nav>
+
+  <div class="rental-hero">
+    <div class="container">
+      <img src="assets/emblem.svg" alt="Square and Compass" class="rental-hero-emblem">
+      <h1>Lodge Rental Interest</h1>
+      <p>Tell us about your event and check known lodge event dates before submitting your request.</p>
+    </div>
+  </div>
+
+  <div class="rental-back">
+    <div class="container">
+      <a href="index.html#contact">&larr; Back to Contact</a>
+    </div>
+  </div>
+
+  <main class="rental-main">
+    <div class="container">
+      <div class="rental-grid">
+        <section class="rental-card">
+          <h2>Rental Inquiry Form</h2>
+          <p class="rental-sub">Share your details and we will follow up with availability, pricing, and next steps.</p>
+
+          <form id="rentalForm" class="rental-form" novalidate>
+            <div class="rental-row">
+              <div class="rental-field">
+                <label for="rentName">Full Name <span class="req">*</span></label>
+                <input type="text" id="rentName" maxlength="80" required>
+              </div>
+              <div class="rental-field">
+                <label for="rentPhone">Phone <span class="req">*</span></label>
+                <input type="tel" id="rentPhone" maxlength="14" inputmode="tel" autocomplete="tel" placeholder="(202) 555-0100" required>
+                <div id="rentPhoneError" class="rental-field-error" style="display:none"></div>
+              </div>
+            </div>
+
+            <div class="rental-row">
+              <div class="rental-field">
+                <label for="rentEmail">Email <span class="req">*</span></label>
+                <input type="email" id="rentEmail" maxlength="120" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
+                <div id="rentEmailError" class="rental-field-error" style="display:none"></div>
+              </div>
+              <div class="rental-field">
+                <label for="rentPartySize">Estimated Party Size <span class="req">*</span></label>
+                <input type="number" id="rentPartySize" min="1" max="500" required>
+              </div>
+            </div>
+
+            <div class="rental-row">
+              <div class="rental-field">
+                <label for="rentDate">Preferred Date <span class="req">*</span></label>
+                <input type="date" id="rentDate" required>
+              </div>
+              <div class="rental-field rental-row-split">
+                <div>
+                  <label for="rentStartTime">Start Time</label>
+                  <input type="time" id="rentStartTime">
+                </div>
+                <div>
+                  <label for="rentEndTime">End Time</label>
+                  <input type="time" id="rentEndTime">
+                </div>
+              </div>
+            </div>
+
+            <div class="rental-field">
+              <label for="rentEventType">Type of Event</label>
+              <input type="text" id="rentEventType" maxlength="80" placeholder="e.g. Birthday, reception, meeting">
+            </div>
+
+            <div class="rental-field">
+              <label>What would you like to rent? <span class="req">*</span></label>
+              <div class="rental-checks" id="rentNeedsWrap">
+                <label><input type="checkbox" value="Lodge Room"> Lodge Room</label>
+                <label><input type="checkbox" value="Fellowship Hall"> Fellowship Hall</label>
+                <label><input type="checkbox" value="Kitchen"> Kitchen</label>
+                <label><input type="checkbox" value="Bar Area"> Bar Area</label>
+                <label><input type="checkbox" value="Entire Building"> Entire Building</label>
+              </div>
+            </div>
+
+            <div class="rental-field">
+              <label for="rentDetails">Additional Details</label>
+              <textarea id="rentDetails" rows="5" maxlength="1500" placeholder="Tell us about your event, setup needs, and any special requirements."></textarea>
+              <div class="rental-count"><span id="rentDetailsCount">0</span>/1500</div>
+            </div>
+
+            <div class="rental-actions">
+              <button type="submit" class="btn btn-navy" id="rentSubmitBtn">Submit Inquiry</button>
+            </div>
+            <p style="font-size:.8rem;color:var(--text-med);margin-top:.75rem">Submitting an inquiry does not reserve a date. We will contact you to discuss availability.</p>
+            <div id="rentFormMsg" class="rental-msg" style="display:none"></div>
+          </form>
+        </section>
+
+        <section class="rental-card">
+          <h2>Availability Calendar</h2>
+          <p class="rental-sub">Known lodge events are blocked. Open dates may still require confirmation.</p>
+
+          <div class="rentcal-nav">
+            <button class="rentcal-arrow" id="rentCalPrev" aria-label="Previous month">&#8249;</button>
+            <span id="rentCalMonth" class="rentcal-month"></span>
+            <button class="rentcal-arrow" id="rentCalNext" aria-label="Next month">&#8250;</button>
+          </div>
+
+          <div id="rentCalGrid" class="rentcal-grid"></div>
+
+          <div class="rentcal-legend">
+            <span><i class="legend-dot legend-available"></i>Available / unknown</span>
+            <span><i class="legend-dot legend-blocked"></i>Blocked by lodge event</span>
+          </div>
+
+          <div id="rentDayPanel" class="rentday-panel" style="display:none">
+            <h3 id="rentDayTitle"></h3>
+            <div id="rentDayList"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-functions-compat.js"></script>
+  <script src="/__/firebase/init.js?useEmulator=true"></script>
+  <script src="analytics.js"></script>
+  <script>
+  (function(){
+    var hamburger=document.getElementById('hamburger');
+    var mobileMenu=document.getElementById('mobileMenu');
+    hamburger.addEventListener('click',function(){
+      var open=mobileMenu.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded',open);
+      var spans=hamburger.querySelectorAll('span');
+      if(open){spans[0].style.transform='translateY(7px) rotate(45deg)';spans[1].style.opacity='0';spans[2].style.transform='translateY(-7px) rotate(-45deg)';}
+      else{spans[0].style.transform=spans[2].style.transform='';spans[1].style.opacity='';}
+    });
+    document.querySelectorAll('.mnav').forEach(function(a){a.addEventListener('click',function(){
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded','false');
+      hamburger.querySelectorAll('span').forEach(function(s){s.style.transform='';s.style.opacity='';});
+    });});
+  })();
+
+  (function(){
+    if(typeof firebase==='undefined'||!firebase.firestore)return;
+
+    var db=firebase.firestore();
+    var functionsApi=firebase.functions();
+    var form=document.getElementById('rentalForm');
+    var submitBtn=document.getElementById('rentSubmitBtn');
+    var msg=document.getElementById('rentFormMsg');
+    var details=document.getElementById('rentDetails');
+    var detailsCount=document.getElementById('rentDetailsCount');
+    var phoneInput=document.getElementById('rentPhone');
+    var emailInput=document.getElementById('rentEmail');
+    var phoneError=document.getElementById('rentPhoneError');
+    var emailError=document.getElementById('rentEmailError');
+
+    var calYear;
+    var calMonth;
+    var blockedByDay={};
+    var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var DAY_ABBR=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    function pad(n){return n<10?'0'+n:''+n;}
+    function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}
+    function phoneDigits(value){return String(value||'').replace(/\D/g,'').slice(0,10);}
+    function formatPhone(value){
+      var digits=phoneDigits(value);
+      if(digits.length<4)return digits;
+      if(digits.length<7)return '('+digits.slice(0,3)+') '+digits.slice(3);
+      return '('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6);
+    }
+    function validEmail(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||'').trim());}
+    function setFieldError(input,errEl,text){
+      if(!text){
+        errEl.textContent='';
+        errEl.style.display='none';
+        input.removeAttribute('aria-invalid');
+        return;
+      }
+      errEl.textContent=text;
+      errEl.style.display='block';
+      input.setAttribute('aria-invalid','true');
+    }
+    function validatePhoneField(){
+      var value=phoneInput.value.trim();
+      if(!value){
+        setFieldError(phoneInput,phoneError,'');
+        return true;
+      }
+      if(phoneDigits(value).length!==10){
+        setFieldError(phoneInput,phoneError,'Enter a valid 10-digit phone number.');
+        return false;
+      }
+      setFieldError(phoneInput,phoneError,'');
+      return true;
+    }
+    function validateEmailField(){
+      var value=emailInput.value.trim();
+      if(!value){
+        setFieldError(emailInput,emailError,'');
+        return true;
+      }
+      if(!validEmail(value)){
+        setFieldError(emailInput,emailError,'Enter a valid email address.');
+        return false;
+      }
+      setFieldError(emailInput,emailError,'');
+      return true;
+    }
+
+    phoneInput.addEventListener('input',function(){
+      this.value=formatPhone(this.value);
+      validatePhoneField();
+    });
+
+    phoneInput.addEventListener('blur',function(){
+      this.value=formatPhone(this.value);
+      validatePhoneField();
+    });
+
+    emailInput.addEventListener('blur',function(){
+      this.value=this.value.trim();
+      validateEmailField();
+    });
+
+    emailInput.addEventListener('input',function(){
+      validateEmailField();
+    });
+
+    details.addEventListener('input',function(){
+      detailsCount.textContent=this.value.length;
+    });
+
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      msg.style.display='none';
+
+      var name=document.getElementById('rentName').value.trim();
+      var phone=document.getElementById('rentPhone').value.trim();
+      var email=document.getElementById('rentEmail').value.trim();
+      var partySize=parseInt(document.getElementById('rentPartySize').value,10);
+      var preferredDate=document.getElementById('rentDate').value;
+      var startTime=document.getElementById('rentStartTime').value;
+      var endTime=document.getElementById('rentEndTime').value;
+      var eventType=document.getElementById('rentEventType').value.trim();
+      var additionalDetails=details.value.trim();
+      var phoneNormalized=formatPhone(phone);
+
+      var needs=[];
+      document.querySelectorAll('#rentNeedsWrap input[type=checkbox]:checked').forEach(function(cb){
+        needs.push(cb.value);
+      });
+
+      if(!name||!phone||!email||!preferredDate||!partySize||partySize<1){
+        showMsg('Please complete all required fields.','error');
+        return;
+      }
+      if(!validatePhoneField()){
+        showMsg('Please enter a valid 10-digit phone number.','error');
+        phoneInput.focus();
+        return;
+      }
+      if(!validateEmailField()){
+        showMsg('Please enter a valid email address.','error');
+        emailInput.focus();
+        return;
+      }
+      if(!needs.length){
+        showMsg('Please select at least one space or rental need.','error');
+        return;
+      }
+
+      phoneInput.value=phoneNormalized;
+      emailInput.value=email;
+
+      submitBtn.disabled=true;
+      submitBtn.textContent='Submitting...';
+
+      if(window.lodgeLogEvent){
+        window.lodgeLogEvent('rental_inquiry_attempt', { has_needs: needs.length > 0 });
+      }
+
+      functionsApi.httpsCallable('notifyRentalInquiry')({
+        name:name,
+        phone:phoneNormalized,
+        email:email,
+        partySize:partySize,
+        preferredDate:preferredDate,
+        startTime:startTime,
+        endTime:endTime,
+        eventType:eventType,
+        rentalNeeds:needs,
+        additionalDetails:additionalDetails
+      }).then(function(){
+        if(window.lodgeLogEvent){
+          window.lodgeLogEvent('rental_inquiry_success', {
+            party_size: partySize,
+            requested_spaces: needs.length
+          });
+        }
+        showMsg('Thank you. Your rental inquiry was submitted successfully. We will contact you soon.','success');
+        form.reset();
+        detailsCount.textContent='0';
+      }).catch(function(err){
+        if(window.lodgeLogEvent){
+          window.lodgeLogEvent('rental_inquiry_error', { message: err && err.message ? String(err.message).slice(0, 120) : 'unknown' });
+        }
+        showMsg('Could not submit inquiry: '+err.message,'error');
+      }).finally(function(){
+        submitBtn.disabled=false;
+        submitBtn.textContent='Submit Inquiry';
+      });
+    });
+
+    function showMsg(text,type){
+      msg.textContent=text;
+      msg.className='rental-msg '+type;
+      msg.style.display='block';
+    }
+
+    document.getElementById('rentCalPrev').addEventListener('click',function(){
+      calMonth--;
+      if(calMonth<0){calMonth=11;calYear--;}
+      renderCalendar();
+      hideDayPanel();
+    });
+
+    document.getElementById('rentCalNext').addEventListener('click',function(){
+      calMonth++;
+      if(calMonth>11){calMonth=0;calYear++;}
+      renderCalendar();
+      hideDayPanel();
+    });
+
+    function hideDayPanel(){
+      document.getElementById('rentDayPanel').style.display='none';
+    }
+
+    function renderCalendar(){
+      var grid=document.getElementById('rentCalGrid');
+      grid.innerHTML='';
+      document.getElementById('rentCalMonth').textContent=MONTHS[calMonth]+' '+calYear;
+
+      DAY_ABBR.forEach(function(d){
+        var hdr=document.createElement('div');
+        hdr.className='rentcal-hdr';
+        hdr.textContent=d;
+        grid.appendChild(hdr);
+      });
+
+      var firstDow=new Date(calYear,calMonth,1).getDay();
+      var daysInMo=new Date(calYear,calMonth+1,0).getDate();
+      var today=new Date();
+      today.setHours(0,0,0,0);
+
+      for(var b=0;b<firstDow;b++){
+        var blank=document.createElement('div');
+        blank.className='rentcal-cell rentcal-blank';
+        grid.appendChild(blank);
+      }
+
+      for(var d=1;d<=daysInMo;d++){
+        var dateObj=new Date(calYear,calMonth,d);
+        var key=dateKey(dateObj);
+        var isPast=dateObj<today;
+        var blocked=!!(blockedByDay[key]&&blockedByDay[key].length);
+
+        var cell=document.createElement('button');
+        cell.type='button';
+        cell.className='rentcal-cell'+(blocked?' blocked':'')+(isPast?' past':'');
+        cell.innerHTML='<span>'+d+'</span>'+(blocked?'<i class="rentcal-dot"></i>':'');
+        cell.disabled=isPast;
+
+        if(!isPast){
+          (function(k,obj){
+            cell.addEventListener('click',function(){
+              showDayDetails(k,obj);
+            });
+          })(key,dateObj);
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function showDayDetails(key,dateObj){
+      var panel=document.getElementById('rentDayPanel');
+      var title=document.getElementById('rentDayTitle');
+      var list=document.getElementById('rentDayList');
+      var events=blockedByDay[key]||[];
+
+      title.textContent=dateObj.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+      list.innerHTML='';
+
+      if(!events.length){
+        list.innerHTML='<p class="rentday-available">No known lodge events are listed for this date.</p>';
+      } else {
+        events.forEach(function(ev){
+          var item=document.createElement('div');
+          item.className='rentday-item';
+          var timeLine='';
+          if(ev.time){timeLine=ev.time+(ev.timeNote?(' · '+ev.timeNote):'');}
+          item.innerHTML='<strong>'+esc(ev.title)+'</strong>'
+            +(timeLine?'<div>'+esc(timeLine)+'</div>':'')
+            +(ev.location?'<div>'+esc(ev.location)+'</div>':'');
+          list.appendChild(item);
+        });
+      }
+      panel.style.display='block';
+    }
+
+    function loadBlockedDates(){
+      var cutoff=new Date();
+      cutoff.setDate(cutoff.getDate()-30);
+      db.collection('events')
+        .where('date','>=',firebase.firestore.Timestamp.fromDate(cutoff))
+        .orderBy('date','asc')
+        .get()
+        .then(function(snap){
+          snap.forEach(function(doc){
+            var d=doc.data();
+            if(!d.active||!d.date||!d.date.toDate)return;
+            var dateObj=d.date.toDate();
+            var key=dateKey(dateObj);
+            if(!blockedByDay[key])blockedByDay[key]=[];
+            blockedByDay[key].push({
+              title:d.title||'Lodge Event',
+              time:d.time||'',
+              timeNote:d.timeNote||'',
+              location:d.location||''
+            });
+          });
+          renderCalendar();
+        })
+        .catch(function(){
+          renderCalendar();
+        });
+    }
+
+    var now=new Date();
+    calYear=now.getFullYear();
+    calMonth=now.getMonth();
+    renderCalendar();
+    loadBlockedDates();
+  })();
+  </script>
+</body>
+</html>
